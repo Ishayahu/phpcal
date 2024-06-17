@@ -10,7 +10,7 @@
         <meta http-equiv="refresh" content="3600">
         <meta http-equiv="Cache-Control" content="no-cache">
         <?php
-        if($_SERVER['SERVER_ADDR']=='127.0.0.1') {
+        if($_SERVER['SERVER_ADDR']=='127.0.0.1' || $_SERVER['SERVER_ADDR']=='172.22.0.127') {
         ?>
             <link rel="stylesheet" type="text/css" href="style.css">
             <link rel="stylesheet" type="text/css" href="style2.css">

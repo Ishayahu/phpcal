@@ -962,7 +962,11 @@
                 <div class="col-3" id='sidebar'>
                     <?php
                     if ($location != "") {
-                        include "myleftside.php";
+                        if($_SERVER['SERVER_ADDR']=='127.0.0.1' || $_SERVER['SERVER_ADDR']=='172.22.0.127') {
+                            include "local_myleftside.php";
+                        }else{
+                            include "myleftside.php";
+                        }
                     }
                     ?>
                 </div>

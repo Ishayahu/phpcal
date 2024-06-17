@@ -166,6 +166,13 @@
                                 if($shabatSeconds>0){
                                     $shabatMinutes++;
                                 }
+                                if($shabatMinutes==60){
+                                    $shabatMinutes = 0;
+                                    $shabatHours++;
+                                }
+                                if($shabatHours>24){
+                                    $shabatHours = $shabatHours % 24;
+                                }
                                 echo FormatTime([$shabatHours, $shabatMinutes]);
                                 //                        echo $shabatComplexZmanimCalendar->tzais->format("H:i")
                                 ?>

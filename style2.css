@@ -184,11 +184,30 @@
     background-color: rgba(255,255,255,0.5);
 
 }
-
+#menu{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+#sidebar{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+#content{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
 #header {height: 125px;}
 #subheader {height: 80px;}
 #footer {height: 50px;}
-#mainBlock {height: calc(100vh - 50px - 125px - 80px - 70px);}
+#mainBlock {
+    padding-top: 50px;
+    padding-bottom: 50px;
+    height: calc(100vh - 50px - 125px - 80px - 70px - 100px);
+    /*height: calc(100vh - 50px - 125px - 80px - 70px);*/
+}
 #main table {height: 100%}
 @media (max-width: 500px) {
     .title{
@@ -212,6 +231,7 @@
     }
     #menu, #sidebar{
         width: 50%;
+
     }
     #content{
         display: none;
@@ -237,3 +257,4 @@
         font-size: 30px;
     }
 }
+
