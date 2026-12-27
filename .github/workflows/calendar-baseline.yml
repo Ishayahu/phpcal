@@ -2,7 +2,7 @@ name: Calendar baseline generation
 on:
   push:
     branches: [feature/calendar-modernization]
-    paths: ['tests/generate_baseline.py', '.github/workflows/calendar-baseline.yml']
+    paths: ['index.php', 'tests/generate_baseline.py', '.github/workflows/calendar-baseline.yml']
   workflow_dispatch:
 permissions:
   contents: read
