@@ -261,12 +261,8 @@ try {
             ? ($localisations[$lang] ?? $localisations['ru'])
             : $localisations['ru'];
 
-        // то же для локации
-        if (isSet($_REQUEST["activelocation"])) {
-            $activelocation = $_REQUEST["activelocation"];
-        } else {
-            $activelocation = "Moskau";
-        }
+        // This calendar serves MJCC only; other cities use NewZmanim.
+        $activelocation = 'Moskau';
         // Перевод названий еврейских месяцев с английского на русский.
         $heMonth = array ( 'Tishri' => 'Тишрея', 'Heshvan' => 'Хешвана', 'Kislev' => 'Кислева', 'Tevet' => 'Тевета', 'Shevat' => 'Швата', 'Adar' => 'Адара', 'AdarI' => 'Адара 1-го', 'AdarII' => 'Адара 2-го', 'Nisan' => 'Нисана', 'Iyyar' => 'Ияра', 'Sivan' => 'Сивана', 'Tammuz' => 'Тамуза', 'Av' => 'Ава', 'Elul' => 'Элула');
         $ruMonth = array ( 'January' => 'Январь','February' => 'Февраль', 'March' => 'Март', 'April' => 'Апрель', 'May' => 'Май', 'June' => 'Июнь', 'July' => 'Июль', 'August' => 'Август', 'September' => 'Сентябрь', 'October' => 'Октябрь', 'November' => 'Ноябрь', 'December' => 'Декабрь');
