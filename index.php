@@ -311,130 +311,23 @@ if (isset($_GET['date'])) {
         // Torah section on this week and motzei shabbat
         $location = searchLocation($activelocation);
         $elevation = $location[3];
-        $timeStringSb;
-        // дней до шабата
-        $dif = 6 - $selectedWeekday;
-//        $daysInMonth = cal_days_in_month(CAL_JEWISH, $jewishMonthCT, $jewishYearCT);
-        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $selectedMonth, $selectedYear);
-        $jewishDateSbDay = $jewishDayCT + $dif;
+        // Keep Friday and Saturday in the same Shabbat pair, including on Saturday.
+        // Immutable date arithmetic handles month/year boundaries in both directions.
+        $fridayDate = $selectedDate->modify(sprintf('%+d days', 5 - $selectedWeekday));
+        $shabbatDate = $selectedDate->modify(sprintf('%+d days', 6 - $selectedWeekday));
+        $dateFrDay = (int) $fridayDate->format('j');
+        $dateFrMonth = (int) $fridayDate->format('n');
+        $dateFrYear = (int) $fridayDate->format('Y');
+        $dateSbDay = (int) $shabbatDate->format('j');
+        $dateSbMonth = (int) $shabbatDate->format('n');
+        $dateSbYear = (int) $shabbatDate->format('Y');
 
-        // Получаем дату шабата и время его конца
-        // ЕСЛИ СЕГОДНЯ ШАБАТ
-        if($selectedWeekday == 6) {
+        // The weekly portion belongs to the same Saturday as the displayed Shabbat times.
+        $jdNumberSB = gregoriantojd($dateSbMonth, $dateSbDay, $dateSbYear);
+        $jewishDateSB = jdtojewish($jdNumberSB);
+        list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
+        $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
 
-            $torasections = getTorahSections($jewishMonthCT, $jewishDayCT, $jewishYearCT);
-            echo "<!-- TORAH: 6: -->";
-            echo "<!-- TORAH: 6: $torasections -->";
-            $timeSb = GetSunsetDegreesBelowHorizon($selectedMonth,$selectedDay,$selectedYear,
-                                8.55,
-                                                   $location[0], $location[1], $location[2], $elevation);
-            //if($selectedMonth>3 && $selectedMonth<11)
-            //  $timeSb = AddMinutes($timeSb, 60);
-            $timeStringSb = FormatTime($timeSb);
-            $dateSbMonth = $selectedMonth;
-            $dateSbDay = $selectedDay;
-            $dateSbYear = $selectedYear;
-        } else {
-            // если ближайший шабат в этом месяце
-            if(checkdate($selectedMonth, $selectedDay+$dif, $selectedYear) != false){
-                $jdNumberSB = gregoriantojd($selectedMonth,$selectedDay+$dif,$selectedYear);
-                $jewishDateSB = jdtojewish($jdNumberSB);
-                list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
-                $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
-                echo "<!-- TORAH: 6-1:  -->";
-                echo "<!-- TORAH: 6-1: $torasections -->";
-                $timeSb = GetSunsetDegreesBelowHorizon($selectedMonth,$selectedDay+$dif,$selectedYear,
-                                    8.55,
-                                                       $location[0], $location[1], $location[2], $elevation);
-                //if($selectedMonth>3 && $selectedMonth<11)
-                //  $timeSb = AddMinutes($timeSb, 60);
-                $timeStringSb = FormatTime($timeSb);
-                $dateSbMonth = $selectedMonth;
-                $dateSbDay = $selectedDay+$dif;
-                $dateSbYear = $selectedYear;
-            // если ближайший шабат в след. месяце
-            } elseif(checkdate($selectedMonth + 1, ($selectedDay+$dif) - $daysInMonth, $selectedYear) != false){
-                $jdNumberSB = gregoriantojd($selectedMonth + 1, ($selectedDay+$dif) - $daysInMonth, $selectedYear);
-                $jewishDateSB = jdtojewish($jdNumberSB);
-                list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
-                $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
-//                $torasections = getTorahSections($jewishMonthSB, 4, $jewishYearSB);
-                echo "<!-- TORAH: 6-2: " . ($selectedMonth + 1) .", $selectedDay + $dif - $daysInMonth, ". $selectedYear ." -->";
-                echo "<!-- TORAH: 6-2: $torasections -->";
-                $timeSb = GetSunsetDegreesBelowHorizon($selectedMonth + 1, ($selectedDay+$dif) - $daysInMonth, $selectedYear,
-                                    8.55,
-                                                       $location[0], $location[1], $location[2], $elevation);
-                //if(($selectedMonth + 1)>3 && ($selectedMonth + 1)<11) //only summer time
-                //  $timeSb = AddMinutes($timeSb, 60);
-                $timeStringSb = FormatTime($timeSb);
-                $dateSbMonth = $selectedMonth + 1;
-                $dateSbDay = ($selectedDay+$dif) - $daysInMonth;
-                $dateSbYear = $selectedYear;
-            // если ближайший шабат в след. году
-            } elseif(checkdate(1, ($selectedDay+$dif) - $daysInMonth, $selectedYear + 1) != false) {
-                $jdNumberSB = gregoriantojd(1, ($selectedDay+$dif) - $daysInMonth, $selectedYear + 1);
-                $jewishDateSB = jdtojewish($jdNumberSB);
-                list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
-
-                $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
-                echo "<!-- TORAH: 6-3:  -->";
-                echo "<!-- TORAH: 6-3: $torasections -->";
-                $timeSb = GetSunsetDegreesBelowHorizon(1, ($selectedDay+$dif) - $daysInMonth, $selectedYear + 1,
-                            8.55,
-                            $location[0], $location[1], $location[2], $elevation);
-
-                $timeStringSb = FormatTime($timeSb);
-                $dateSbMonth = 1;
-                $dateSbDay = ($selectedDay+$dif) - $daysInMonth;
-                $dateSbYear = $selectedYear + 1;
-
-            }
-        }
-
-        // Дата пятницы и время начала шабата
-        $difF = 5 - $selectedWeekday;
-        // ???? Почему не просто == 5? иначе на шабате это тоже будет срабатывать
-        if($selectedWeekday == 5){
-            $timeC = GetSunset($selectedMonth,$selectedDay,$selectedYear,
-                $location[0], $location[1], $location[2], $elevation);
-            //if($selectedMonth>3 && $selectedMonth<11)
-                //$timeC = AddMinutes($timeC, 60);
-            $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
-            $timeStringC = FormatTime($timeC);
-            $dateFrMonth = $selectedMonth;
-            $dateFrDay = $selectedDay;
-            $dateFrYear = $selectedYear;
-        } else {
-            if(checkdate($selectedMonth, $selectedDay+$difF, $selectedYear) != false){
-                $timeC = GetSunset($selectedMonth,$selectedDay+$difF,$selectedYear,
-                    $location[0], $location[1], $location[2], $elevation);
-                //if($selectedMonth>3 && $selectedMonth<11)
-                    //$timeC = AddMinutes($timeC, 60);
-                $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
-                $timeStringC = FormatTime($timeC);
-                $dateFrMonth = $selectedMonth;
-                $dateFrDay = $selectedDay+$difF;
-                $dateFrYear = $selectedYear;
-            } elseif(checkdate($selectedMonth + 1, ($selectedDay+$difF) - $daysInMonth, $selectedYear) != false) {
-                $timeC = GetSunset($selectedMonth + 1, ($selectedDay+$difF) - $daysInMonth, $selectedYear,
-                    $location[0], $location[1], $location[2], $elevation);
-                //if(($selectedMonth + 1)>3 && ($selectedMonth + 1)<11)
-                    //$timeC = AddMinutes($timeC, 60);
-                $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
-                $timeStringC = FormatTime($timeC);
-                $dateFrMonth = $selectedMonth + 1;
-                $dateFrDay = ($selectedDay+$difF) - $daysInMonth;
-                $dateFrYear = $selectedYear;
-            } elseif(checkdate(1, ($selectedDay+$difF) - $daysInMonth, $selectedYear + 1) != false) {
-                $timeC = GetSunset(1, ($selectedDay+$difF) - $daysInMonth, $selectedYear + 1,
-                                    $location[0], $location[1], $location[2], $elevation);
-                $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
-                $timeStringC = FormatTime($timeC);
-                $dateFrMonth = 1;
-                $dateFrDay = ($selectedDay+$difF) - $daysInMonth;
-                $dateFrYear = $selectedYear + 1;
-            }
-        }
         echo "<!-- FRIDAY: $dateFrDay / $dateFrMonth / $dateFrYear-->\n";
         echo "<!-- SHABAT: $dateSbDay / $dateSbMonth / $dateSbYear -->\n";
         echo "<!-- jewishDateCT: $jewishDateCT -->\n";
