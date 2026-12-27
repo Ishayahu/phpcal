@@ -16,6 +16,28 @@ class DateTests(unittest.TestCase):
         with urlopen(req, timeout=15) as response:
             return response.read().decode("utf-8")
 
+    def test_language_and_location(self):
+        def page(query="", language=None):
+            headers = {} if language is None else {"Accept-Language": language}
+            req = Request(f"{BASE_URL}?date=2027-01-15&{query}", headers=headers)
+            with urlopen(req, timeout=15) as response:
+                html = response.read().decode("utf-8")
+            # Compare the rendered schedule, excluding clock-dependent scripts.
+            return html.split('id="mainBlock"', 1)[1].split('</body>', 1)[0].split('<script', 1)[0]
+
+        russian = page("lang=ru")
+        for query, language in [
+            ("lang=fr", "en"), ("lang=ja", None),
+            ("lang[]=en", None), ("", "fr"), ("", None),
+            ("lang=ru", "en"), ("lang=ru&activelocation=London", None),
+        ]:
+            with self.subTest(query=query, language=language):
+                self.assertEqual(page(query, language), russian)
+        for language in ("en", "he"):
+            with self.subTest(language=language):
+                self.assertNotEqual(page("lang=" + language), russian)
+                self.assertEqual(page("", language), page("lang=" + language))
+
     def assert_date(self, html, expected):
         # Restrict the assertion to the civil-date header, not incidental text.
         header = html.split('id="subheader"', 1)[1].split('id="mainBlock"', 1)[0]
