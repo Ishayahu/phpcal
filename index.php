@@ -97,12 +97,15 @@ try {
         use PhpZmanim\Geo\GeoLocation;
         // $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 186, "Europe/Moscow");
         $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 0, "Europe/Moscow");
-        $nextDate = $selectedDate->modify('+1 day');
+        include("torah.inc");
+        require_once __DIR__ . '/app/calendar.php';
+        $calendar = getCalendarData($selectedDate);
+        $nextDate = $calendar['nextDate'];
         // Named components keep calendar calls readable without duplicate date sources.
         $selectedDay = (int) $selectedDate->format('j');
         $selectedMonth = (int) $selectedDate->format('n');
         $selectedYear = (int) $selectedDate->format('Y');
-        $selectedWeekday = (int) $selectedDate->format('w');
+        $selectedWeekday = $calendar['weekday'];
         print "\n<!-- dayweek: $selectedWeekday -->\n";
         $nextDay = (int) $nextDate->format('j');
         $nextMonth = (int) $nextDate->format('n');
@@ -123,7 +126,6 @@ try {
 
 
         error_reporting(E_ALL);
-        include("torah.inc");
 //        include("dst.inc");
 //        include("custom.inc");
         include("locations.inc");
@@ -133,35 +135,6 @@ try {
         //include("dafyomi.inc");
         //include("mishnayomit.inc");
         include("holiday.inc");
-        function isDiaspora() {
-            return true;
-        }
-        function isLeap($year){
-            return date("L", mktime(0,0,0, 7,7, $year));
-        }
-        function isJewishLeapYear($year) {
-            if ($year % 19 == 0 || $year % 19 == 3 || $year % 19 == 6 ||
-                $year % 19 == 8 || $year % 19 == 11 || $year % 19 == 14 ||
-                $year % 19 == 17)
-                return true;
-            else
-                return false;
-        }
-        function getJewishMonthName($jewishMonth, $jewishYear) {
-            $jewishMonthNamesLeap = array("Tishri", "Heshvan", "Kislev", "Tevet",
-                                    "Shevat", "AdarI", "AdarII", "Nisan",
-                                    "Iyyar", "Sivan", "Tammuz", "Av", "Elul");
-//            $jewishMonthNamesNonLeap = array("Tishri", "Heshvan", "Kislev", "Tevet",
-//                                       "Shevat", "Adar", "", "Nisan",
-//                                       "Iyyar", "Sivan", "Tammuz", "Av", "Elul");
-            $jewishMonthNamesNonLeap = array("Tishri", "Heshvan", "Kislev", "Tevet",
-                                       "Shevat", "Adar", "Adar", "Nisan",
-                                       "Iyyar", "Sivan", "Tammuz", "Av", "Elul");
-            if (isJewishLeapYear($jewishYear))
-                return $jewishMonthNamesLeap[$jewishMonth-1];
-            else
-                return $jewishMonthNamesNonLeap[$jewishMonth-1];
-        }
         // Если в запросе указана дата - показываем. Если нет - актуальную.
         // TODO зачем?
         /*if (isSet($_REQUEST["jahr"]) && isSet($_REQUEST["Monate"])) {
@@ -194,21 +167,19 @@ try {
 
 
 
-        $jdNumberCT = gregoriantojd($selectedMonth,$selectedDay,$selectedYear);
-        $jewishDateCT = jdtojewish($jdNumberCT);
-
-        list($jewishMonthCT, $jewishDayCT, $jewishYearCT) = explode('/', $jewishDateCT);
-        // jewish tomorrow date
-        $tomorrowJdNumberCT = gregoriantojd($nextMonth,$nextDay,$nextYear);
-        $tomorrowJewishDateCT = jdtojewish($tomorrowJdNumberCT);
-        list($tomorrowJewishMonthCT, $tomorrowJewishDayCT, $tomorrowJewishYearCT) = explode('/', $tomorrowJewishDateCT);
+        // Keep the legacy template variables until presentation is extracted.
+        $jewishMonthCT = $calendar['jewishDate']['month'];
+        $jewishDayCT = $calendar['jewishDate']['day'];
+        $jewishYearCT = $calendar['jewishDate']['year'];
+        $jewishDateCT = "$jewishMonthCT/$jewishDayCT/$jewishYearCT";
+        $tomorrowJewishMonthCT = $calendar['nextJewishDate']['month'];
+        $tomorrowJewishDayCT = $calendar['nextJewishDate']['day'];
+        $tomorrowJewishYearCT = $calendar['nextJewishDate']['year'];
         // Torah section on this week and motzei shabbat
         $location = searchLocation($activelocation);
         $elevation = $location[3];
-        // Keep Friday and Saturday in the same Shabbat pair, including on Saturday.
-        // Immutable date arithmetic handles month/year boundaries in both directions.
-        $fridayDate = $selectedDate->modify(sprintf('%+d days', 5 - $selectedWeekday));
-        $shabbatDate = $selectedDate->modify(sprintf('%+d days', 6 - $selectedWeekday));
+        $fridayDate = $calendar['fridayDate'];
+        $shabbatDate = $calendar['shabbatDate'];
         $dateFrDay = (int) $fridayDate->format('j');
         $dateFrMonth = (int) $fridayDate->format('n');
         $dateFrYear = (int) $fridayDate->format('Y');
@@ -216,11 +187,7 @@ try {
         $dateSbMonth = (int) $shabbatDate->format('n');
         $dateSbYear = (int) $shabbatDate->format('Y');
 
-        // The weekly portion belongs to the same Saturday as the displayed Shabbat times.
-        $jdNumberSB = gregoriantojd($dateSbMonth, $dateSbDay, $dateSbYear);
-        $jewishDateSB = jdtojewish($jdNumberSB);
-        list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
-        $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
+        $torasections = $calendar['torahSections'];
 
         echo "<!-- FRIDAY: $dateFrDay / $dateFrMonth / $dateFrYear-->\n";
         echo "<!-- SHABAT: $dateSbDay / $dateSbMonth / $dateSbYear -->\n";
@@ -228,13 +195,13 @@ try {
 
         $fridayComplexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, $dateFrYear, $dateFrMonth, $dateFrDay);
         $shabatComplexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, $dateSbYear, $dateSbMonth, $dateSbDay);
-        $jewishMonthCTName = getJewishMonthName($jewishMonthCT, $jewishYearCT);
+        $jewishMonthCTName = $calendar['jewishDate']['monthName'];
 
         echo "<!-- jewishMonthCT: $jewishMonthCT -->\n";
         echo "<!-- jewishYearCT: $jewishYearCT -->\n";
         echo "<!-- jewishMonthCTName: $jewishMonthCTName -->\n";
 
-        $tomorrowJewishMonthCTName = getJewishMonthName($tomorrowJewishMonthCT, $tomorrowJewishYearCT);
+        $tomorrowJewishMonthCTName = $calendar['nextJewishDate']['monthName'];
 
     //Если сегодня канун праздника, праздник или последний день праздника:
         $erevYomTov = false;

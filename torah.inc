@@ -1725,7 +1725,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsB[$torahWeekNo * 3 + 2];
 	break;
       case 3: /* C */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsCDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsCDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsCDiaspora[$torahWeekNo * 3 + 2];
@@ -1736,7 +1736,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
       case 4: /* D */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsDDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsDDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsDDiaspora[$torahWeekNo * 3 + 2];
@@ -1747,7 +1747,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
       case 5: /* E */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsEDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsEDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsEDiaspora[$torahWeekNo * 3 + 2];
@@ -1768,7 +1768,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsG[$torahWeekNo * 3 + 2];
 	break;
       case 8: /* H */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsHDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsHDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsHDiaspora[$torahWeekNo * 3 + 2];
@@ -1789,7 +1789,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsJ[$torahWeekNo * 3 + 2];
 	break;
       case 11: /* K */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsKDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsKDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsKDiaspora[$torahWeekNo * 3 + 2];
@@ -1800,7 +1800,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
       case 12: /* L */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsLDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsLDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsLDiaspora[$torahWeekNo * 3 + 2];
@@ -1816,7 +1816,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsM[$torahWeekNo * 3 + 2];
 	break;
       case 14: /* N */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsNDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsNDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsNDiaspora[$torahWeekNo * 3 + 2];
