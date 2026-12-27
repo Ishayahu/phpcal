@@ -1,4 +1,34 @@
 <?php
+function readScheduleOverride(
+    string $filename,
+    DateTimeImmutable $date
+): ?array {
+    $handle = @fopen($filename, 'r');
+    if ($handle === false) {
+        return null;
+    }
+    try {
+        while (($row = fgetcsv($handle, null, ',', '"', '')) !== false) {
+            if (count($row) !== 4) {
+                continue;
+            }
+            [$day, $month, $year, $time] = $row;
+            // Match the complete date to prevent annual recurrence.
+            if ($day != $date->format('j') ||
+                $month != $date->format('n') ||
+                $year != $date->format('Y')) {
+                continue;
+            }
+            if (preg_match('/^([01]?\d|2[0-3]):([0-5]\d)$/', trim($time), $matches)) {
+                return [(int) $matches[1], (int) $matches[2]];
+            }
+        }
+        return null;
+    } finally {
+        fclose($handle);
+    }
+}
+
 date_default_timezone_set('Europe/Moscow');
 // Use Moscow's civil date, regardless of the visitor's timezone.
 // Immutable dates prevent next-day calculations from changing the selected date.
@@ -540,6 +570,14 @@ if (isset($_GET['date'])) {
         }else{
             $firstMaarivTime = [intval($h), intval($m)];
         }
+        // Resolve manual overrides before rendering and dependent calculations.
+        // Separate dated files preserve the legacy format used by synagogue screens.
+        $firstMaarivTime = readScheduleOverride(
+            __DIR__ . '/maariv-dated.csv', $selectedDate
+        ) ?? $firstMaarivTime;
+        $minchaKetanaTime = readScheduleOverride(
+            __DIR__ . '/minha-dated.csv', $selectedDate
+        ) ?? SubtractMinutes($sunset, 20);
         if (($firstMaarivTime[0]==17 && $firstMaarivTime[1]>40)|| $firstMaarivTime[0]>17){
             $maariv18 = false;
         }else{
@@ -746,35 +784,10 @@ if (isset($_GET['date'])) {
                                     </div>
                                     <div class="leftside-time">
                                         <?php
-                                            // проверяем есть ли файл с ручным временем. если есть - используем его
-                                            if (($handle = @fopen("minha.csv", "r")) !== FALSE) {
-                                                $found = false;
-//                                                while (($data = fgetcsv($handle, 1000, ",", $escape="")) !== FALSE) {
-                                                while (($data = fgetcsv($handle, $length=null, $separator=",", $enclosure = "\"", $escape="")) !== FALSE) {
-                                                    if($data[0]==  $selectedDay && $data[1]== $selectedMonth){
-                                                        echo $data[2];
-                                                        $found = true;
-                                                        $temp = explode(":", $data[2]);
-                                                        print("<!--".$temp[0]." -- ".$temp[1]."-->");
-                                                        $timers['minkhaktana'] =  computeDiff2($temp[0],$temp[1]);
-                                                    }
-                                                }
-                                                if(!$found){
-                                                    echo "<!-- no minha record for $selectedDay && $selectedMonth -->";
-                                                    $t = SubtractMinutes($sunset, 20);
-                                                    echo FormatTime($t);
-//                                                    echo FormatTime(SubtractMinutes($sunset, 20));
-                                                    $timers['minkhaktana'] =  computeDiff2($t[0],$t[1]);
-                                                }
-
-                                                fclose($handle);
-                                            }else{
-                                                echo "<!-- no file -->";
-                                                echo FormatTime(SubtractMinutes($sunset, 20));
-                                                $t = SubtractMinutes($sunset, 20);
-                                                $timers['minkhaktana'] =  computeDiff2($t[0],$t[1]);
-                                            }
-
+                                            echo FormatTime($minchaKetanaTime);
+                                            $timers['minkhaktana'] = computeDiff2(
+                                                $minchaKetanaTime[0], $minchaKetanaTime[1]
+                                            );
                                         ?>
                                     </div>
                                 </div>
@@ -785,44 +798,10 @@ if (isset($_GET['date'])) {
                                     </div>
                                     <div class="leftside-time">
                                         <?php
-//                                            if ($firstMaarivTime != ""){
-//                                                echo FormatTime($firstMaarivTime);
-//                                                $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
-//                                            }  else {
-//                                                echo "---";
-//                                                $timers['maariv'] = 0;
-//                                            }
-
-
-                                        if (($handle = @fopen("maariv.csv", "r")) !== FALSE) {
-                                            $found = false;
-//                                            while (($data = fgetcsv($handle, $length=1000, $delimiter=",", $escape="")) !== FALSE) {
-                                            while (($data = fgetcsv($handle, $length=null, $separator=",", $enclosure = "\"", $escape="")) !== FALSE) {
-                                                if($data[0]==  $selectedDay && $data[1]== $selectedMonth){
-                                                    echo $data[2];
-                                                    $found = true;
-                                                    $temp = explode(":", $data[2]);
-                                                    print("<!--".$temp[0]." -- ".$temp[1]."-->");
-                                                    $timers['maariv'] =  computeDiff2($temp[0],$temp[1]);
-                                                }
-                                            }
-                                            if(!$found){
-                                                echo "<!-- no maariv record for $selectedDay && $selectedMonth -->";
-                                                echo FormatTime($firstMaarivTime);
-                                                $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
-                                            }
-
-                                            fclose($handle);
-                                        }else{
-                                            echo "<!-- no file -->";
                                             echo FormatTime($firstMaarivTime);
-                                            $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
-                                        }
-
-
-
-
-
+                                            $timers['maariv'] = computeDiff2(
+                                                $firstMaarivTime[0], $firstMaarivTime[1]
+                                            );
                                         ?>
                                     </div>
                                 </div>
