@@ -235,7 +235,8 @@ if (isset($_GET['date'])) {
                 'Dedic' => 'In memory of r. Yisroel Refoel son of r. Arie Zeev',
         );
 
-        $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
+        // Default to Russian when the client sends no language preference.
+        $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'ru', 0, 2);
         if (isSet($_REQUEST["lang"])) {
             $lang = $_REQUEST["lang"];
         }
