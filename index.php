@@ -29,30 +29,15 @@ function readScheduleOverride(
     }
 }
 
+require_once __DIR__ . '/app/request.php';
+
+// Use Moscow's civil date regardless of the visitor's timezone.
 date_default_timezone_set('Europe/Moscow');
-// Use Moscow's civil date, regardless of the visitor's timezone.
-// Immutable dates prevent next-day calculations from changing the selected date.
-$selectedDate = new DateTimeImmutable('today');
-
-if (isset($_GET['date'])) {
-    try {
-        $requestedDate = DateTimeImmutable::createFromFormat(
-            '!Y-m-d', $_GET['date']
-        );
-
-        // PHP normalizes invalid calendar dates instead of rejecting them.
-        // Reject parser warnings as well as errors (PHP 8.2+ returns false on success).
-        if (DateTimeImmutable::getLastErrors()) {
-            throw new ValueError('Invalid date');
-        }
-
-        $selectedDate = $requestedDate;
-
-    } catch (ValueError | TypeError $e) {
-        // Malformed strings and non-string GET values share the same HTTP response.
-        http_response_code(400);
-        exit('Invalid date. Expected YYYY-MM-DD.');
-    }
+try {
+    $selectedDate = resolveSelectedDate($_GET);
+} catch (ValueError | TypeError $e) {
+    http_response_code(400);
+    exit('Invalid date. Expected YYYY-MM-DD.');
 }
 ?>
 <html>
@@ -265,20 +250,16 @@ if (isset($_GET['date'])) {
                 'Dedic' => 'In memory of r. Yisroel Refoel son of r. Arie Zeev',
         );
 
-        // Default to Russian when the client sends no language preference.
-        $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'ru', 0, 2);
-        if (isSet($_REQUEST["lang"])) {
-            $lang = $_REQUEST["lang"];
-        }
-        if(!$lang){
-            $lang = 'ru';
-        }
-        $localNames = array(
+        $lang = resolveLanguage($_REQUEST, $_SERVER);
+        $localisations = [
             'ru' => $localisation_ru,
-            'ja' => $localisation_ru,
             'en' => $localisation_en,
             'he' => $localisation_he,
-            )[$lang];
+        ];
+        // The localisation layer owns supported languages and the default.
+        $localNames = is_string($lang)
+            ? ($localisations[$lang] ?? $localisations['ru'])
+            : $localisations['ru'];
 
         // то же для локации
         if (isSet($_REQUEST["activelocation"])) {
