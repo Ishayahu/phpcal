@@ -1,0 +1,38 @@
+name: Calendar date integration
+on:
+  push:
+    branches: [feature/calendar-modernization]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dates:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: calendar, bcmath, mbstring
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - name: Run HTTP integration tests
+        run: |
+          php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:8000/; then break; fi
+            sleep 1
+          done
+          python3 tests/test_dates.py -v
+      - name: Check PHP diagnostics
+        if: always()
+        run: |
+          cat /tmp/php-server.log
+          if grep -Ei 'PHP (Fatal error|Parse error|Warning|Notice|Deprecated)' /tmp/php-server.log; then
+            exit 1
+          fi
