@@ -1,5 +1,7 @@
 <?php
 date_default_timezone_set('Europe/Moscow');
+// Use Moscow's civil date, regardless of the visitor's timezone.
+// Immutable dates prevent next-day calculations from changing the selected date.
 $selectedDate = new DateTimeImmutable('today');
 
 if (isset($_GET['date'])) {
@@ -8,6 +10,8 @@ if (isset($_GET['date'])) {
             '!Y-m-d', $_GET['date']
         );
 
+        // PHP normalizes invalid calendar dates instead of rejecting them.
+        // Reject parser warnings as well as errors (PHP 8.2+ returns false on success).
         if (DateTimeImmutable::getLastErrors()) {
             throw new ValueError('Invalid date');
         }
@@ -15,6 +19,7 @@ if (isset($_GET['date'])) {
         $selectedDate = $requestedDate;
 
     } catch (ValueError | TypeError $e) {
+        // Malformed strings and non-string GET values share the same HTTP response.
         http_response_code(400);
         exit('Invalid date. Expected YYYY-MM-DD.');
     }
@@ -78,6 +83,7 @@ if (isset($_GET['date'])) {
         // $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 186, "Europe/Moscow");
         $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 0, "Europe/Moscow");
         $nextDate = $selectedDate->modify('+1 day');
+        // Named components keep calendar calls readable without duplicate date sources.
         $selectedDay = (int) $selectedDate->format('j');
         $selectedMonth = (int) $selectedDate->format('n');
         $selectedYear = (int) $selectedDate->format('Y');
