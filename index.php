@@ -3,17 +3,21 @@ date_default_timezone_set('Europe/Moscow');
 $selectedDate = new DateTimeImmutable('today');
 
 if (isset($_GET['date'])) {
-    $requestedDate = is_string($_GET['date'])
-        ? DateTimeImmutable::createFromFormat('!Y-m-d', $_GET['date'])
-        : false;
+    try {
+        $requestedDate = DateTimeImmutable::createFromFormat(
+            '!Y-m-d', $_GET['date']
+        );
 
-    if (!$requestedDate ||
-        $requestedDate->format('Y-m-d') !== $_GET['date']) {
+        if (DateTimeImmutable::getLastErrors()) {
+            throw new ValueError('Invalid date');
+        }
+
+        $selectedDate = $requestedDate;
+
+    } catch (ValueError | TypeError $e) {
         http_response_code(400);
         exit('Invalid date. Expected YYYY-MM-DD.');
     }
-
-    $selectedDate = $requestedDate;
 }
 ?>
 <html>
