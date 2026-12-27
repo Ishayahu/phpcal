@@ -1,3 +1,21 @@
+<?php
+date_default_timezone_set('Europe/Moscow');
+$selectedDate = new DateTimeImmutable('today');
+
+if (isset($_GET['date'])) {
+    $requestedDate = is_string($_GET['date'])
+        ? DateTimeImmutable::createFromFormat('!Y-m-d', $_GET['date'])
+        : false;
+
+    if (!$requestedDate ||
+        $requestedDate->format('Y-m-d') !== $_GET['date']) {
+        http_response_code(400);
+        exit('Invalid date. Expected YYYY-MM-DD.');
+    }
+
+    $selectedDate = $requestedDate;
+}
+?>
 <html>
     <head>
         <title> MJCC </title>
@@ -42,7 +60,6 @@
             else
                 return 0;
         }
-        date_default_timezone_set('Europe/Moscow');
         $timezone = date_default_timezone_get();
         $currh = date('H');
         $currm = date('i');
@@ -56,32 +73,20 @@
         use PhpZmanim\Geo\GeoLocation;
         // $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 186, "Europe/Moscow");
         $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 0, "Europe/Moscow");
-        $today = new DateTime('NOW');
-//        $today = new DateTime('18-06-2022');
-        $tomorrow = new DateTime('tomorrow');
-        $gregorianMonthCT = date("n");
-        $gregorianDayCT = date("j");
-        $gregorianYearCT = date("Y");
-        $gregorianDayWeekCT = date("w");
-        print "\n<!-- dayweek: $gregorianDayWeekCT -->\n";
-        $tomorrowGregorianMonthCT = $tomorrow->format("n");
-        $tomorrowGregorianDayCT = $tomorrow->format("j");
-        $tomorrowGregorianYearCT = $tomorrow->format("Y");
-        $day = date("j");
-        $month = date("n");
-        $year = date("Y");
+        $nextDate = $selectedDate->modify('+1 day');
+        $selectedDay = (int) $selectedDate->format('j');
+        $selectedMonth = (int) $selectedDate->format('n');
+        $selectedYear = (int) $selectedDate->format('Y');
+        $selectedWeekday = (int) $selectedDate->format('w');
+        print "\n<!-- dayweek: $selectedWeekday -->\n";
+        $nextDay = (int) $nextDate->format('j');
+        $nextMonth = (int) $nextDate->format('n');
+        $nextYear = (int) $nextDate->format('Y');
 //        require "molad.php";
 //        $shabesMevorkhim = molad();
         $shabesMevorkhim = "";
-//        $gregorianMonthCT = '7';
-//        $gregorianDayCT = '16';
-//        $gregorianYearCT = '2022';
-////        $gregorianDayWeekCT = "2";
-//            $day = $gregorianDayCT;
-//            $month = $gregorianMonthCT;
-//            $year = $gregorianYearCT;
 
-        $complexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, $gregorianYearCT, $gregorianMonthCT, $gregorianDayCT);
+        $complexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
 //        $complexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, date("Y"), date("n"), date("j"));
 //        $complexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, '2022', '04', '15');
         // $complexZmanimCalendar->setCalculatorType("Noaa");
@@ -254,12 +259,12 @@
 
 
 
-        $jdNumberCT = gregoriantojd($gregorianMonthCT,$gregorianDayCT,$gregorianYearCT);
+        $jdNumberCT = gregoriantojd($selectedMonth,$selectedDay,$selectedYear);
         $jewishDateCT = jdtojewish($jdNumberCT);
 
         list($jewishMonthCT, $jewishDayCT, $jewishYearCT) = explode('/', $jewishDateCT);
         // jewish tomorrow date
-        $tomorrowJdNumberCT = gregoriantojd($tomorrowGregorianMonthCT,$tomorrowGregorianDayCT,$tomorrowGregorianYearCT);
+        $tomorrowJdNumberCT = gregoriantojd($nextMonth,$nextDay,$nextYear);
         $tomorrowJewishDateCT = jdtojewish($tomorrowJdNumberCT);
         list($tomorrowJewishMonthCT, $tomorrowJewishDayCT, $tomorrowJewishYearCT) = explode('/', $tomorrowJewishDateCT);
         // Torah section on this week and motzei shabbat
@@ -267,126 +272,126 @@
         $elevation = $location[3];
         $timeStringSb;
         // дней до шабата
-        $dif = 6 - $gregorianDayWeekCT;
+        $dif = 6 - $selectedWeekday;
 //        $daysInMonth = cal_days_in_month(CAL_JEWISH, $jewishMonthCT, $jewishYearCT);
-        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $gregorianMonthCT, $gregorianYearCT);
+        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $selectedMonth, $selectedYear);
         $jewishDateSbDay = $jewishDayCT + $dif;
 
         // Получаем дату шабата и время его конца
         // ЕСЛИ СЕГОДНЯ ШАБАТ
-        if($gregorianDayWeekCT == 6) {
+        if($selectedWeekday == 6) {
 
             $torasections = getTorahSections($jewishMonthCT, $jewishDayCT, $jewishYearCT);
             echo "<!-- TORAH: 6: -->";
             echo "<!-- TORAH: 6: $torasections -->";
-            $timeSb = GetSunsetDegreesBelowHorizon($gregorianMonthCT,$gregorianDayCT,$gregorianYearCT,
+            $timeSb = GetSunsetDegreesBelowHorizon($selectedMonth,$selectedDay,$selectedYear,
                                 8.55,
                                                    $location[0], $location[1], $location[2], $elevation);
-            //if($gregorianMonthCT>3 && $gregorianMonthCT<11)
+            //if($selectedMonth>3 && $selectedMonth<11)
             //  $timeSb = AddMinutes($timeSb, 60);
             $timeStringSb = FormatTime($timeSb);
-            $dateSbMonth = $gregorianMonthCT;
-            $dateSbDay = $gregorianDayCT;
-            $dateSbYear = $gregorianYearCT;
+            $dateSbMonth = $selectedMonth;
+            $dateSbDay = $selectedDay;
+            $dateSbYear = $selectedYear;
         } else {
             // если ближайший шабат в этом месяце
-            if(checkdate($gregorianMonthCT, $gregorianDayCT+$dif, $gregorianYearCT) != false){
-                $jdNumberSB = gregoriantojd($gregorianMonthCT,$gregorianDayCT+$dif,$gregorianYearCT);
+            if(checkdate($selectedMonth, $selectedDay+$dif, $selectedYear) != false){
+                $jdNumberSB = gregoriantojd($selectedMonth,$selectedDay+$dif,$selectedYear);
                 $jewishDateSB = jdtojewish($jdNumberSB);
                 list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
                 $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
                 echo "<!-- TORAH: 6-1:  -->";
                 echo "<!-- TORAH: 6-1: $torasections -->";
-                $timeSb = GetSunsetDegreesBelowHorizon($gregorianMonthCT,$gregorianDayCT+$dif,$gregorianYearCT,
+                $timeSb = GetSunsetDegreesBelowHorizon($selectedMonth,$selectedDay+$dif,$selectedYear,
                                     8.55,
                                                        $location[0], $location[1], $location[2], $elevation);
-                //if($gregorianMonthCT>3 && $gregorianMonthCT<11)
+                //if($selectedMonth>3 && $selectedMonth<11)
                 //  $timeSb = AddMinutes($timeSb, 60);
                 $timeStringSb = FormatTime($timeSb);
-                $dateSbMonth = $gregorianMonthCT;
-                $dateSbDay = $gregorianDayCT+$dif;
-                $dateSbYear = $gregorianYearCT;
+                $dateSbMonth = $selectedMonth;
+                $dateSbDay = $selectedDay+$dif;
+                $dateSbYear = $selectedYear;
             // если ближайший шабат в след. месяце
-            } elseif(checkdate($gregorianMonthCT + 1, ($gregorianDayCT+$dif) - $daysInMonth, $gregorianYearCT) != false){
-                $jdNumberSB = gregoriantojd($gregorianMonthCT + 1, ($gregorianDayCT+$dif) - $daysInMonth, $gregorianYearCT);
+            } elseif(checkdate($selectedMonth + 1, ($selectedDay+$dif) - $daysInMonth, $selectedYear) != false){
+                $jdNumberSB = gregoriantojd($selectedMonth + 1, ($selectedDay+$dif) - $daysInMonth, $selectedYear);
                 $jewishDateSB = jdtojewish($jdNumberSB);
                 list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
                 $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
 //                $torasections = getTorahSections($jewishMonthSB, 4, $jewishYearSB);
-                echo "<!-- TORAH: 6-2: " . ($gregorianMonthCT + 1) .", $gregorianDayCT + $dif - $daysInMonth, ". $gregorianYearCT ." -->";
+                echo "<!-- TORAH: 6-2: " . ($selectedMonth + 1) .", $selectedDay + $dif - $daysInMonth, ". $selectedYear ." -->";
                 echo "<!-- TORAH: 6-2: $torasections -->";
-                $timeSb = GetSunsetDegreesBelowHorizon($gregorianMonthCT + 1, ($gregorianDayCT+$dif) - $daysInMonth, $gregorianYearCT,
+                $timeSb = GetSunsetDegreesBelowHorizon($selectedMonth + 1, ($selectedDay+$dif) - $daysInMonth, $selectedYear,
                                     8.55,
                                                        $location[0], $location[1], $location[2], $elevation);
-                //if(($gregorianMonthCT + 1)>3 && ($gregorianMonthCT + 1)<11) //only summer time
+                //if(($selectedMonth + 1)>3 && ($selectedMonth + 1)<11) //only summer time
                 //  $timeSb = AddMinutes($timeSb, 60);
                 $timeStringSb = FormatTime($timeSb);
-                $dateSbMonth = $gregorianMonthCT + 1;
-                $dateSbDay = ($gregorianDayCT+$dif) - $daysInMonth;
-                $dateSbYear = $gregorianYearCT;
+                $dateSbMonth = $selectedMonth + 1;
+                $dateSbDay = ($selectedDay+$dif) - $daysInMonth;
+                $dateSbYear = $selectedYear;
             // если ближайший шабат в след. году
-            } elseif(checkdate(1, ($gregorianDayCT+$dif) - $daysInMonth, $gregorianYearCT + 1) != false) {
-                $jdNumberSB = gregoriantojd(1, ($gregorianDayCT+$dif) - $daysInMonth, $gregorianYearCT + 1);
+            } elseif(checkdate(1, ($selectedDay+$dif) - $daysInMonth, $selectedYear + 1) != false) {
+                $jdNumberSB = gregoriantojd(1, ($selectedDay+$dif) - $daysInMonth, $selectedYear + 1);
                 $jewishDateSB = jdtojewish($jdNumberSB);
                 list($jewishMonthSB, $jewishDaySB, $jewishYearSB) = explode('/', $jewishDateSB);
 
                 $torasections = getTorahSections($jewishMonthSB, $jewishDaySB, $jewishYearSB);
                 echo "<!-- TORAH: 6-3:  -->";
                 echo "<!-- TORAH: 6-3: $torasections -->";
-                $timeSb = GetSunsetDegreesBelowHorizon(1, ($gregorianDayCT+$dif) - $daysInMonth, $gregorianYearCT + 1,
+                $timeSb = GetSunsetDegreesBelowHorizon(1, ($selectedDay+$dif) - $daysInMonth, $selectedYear + 1,
                             8.55,
                             $location[0], $location[1], $location[2], $elevation);
 
                 $timeStringSb = FormatTime($timeSb);
                 $dateSbMonth = 1;
-                $dateSbDay = ($gregorianDayCT+$dif) - $daysInMonth;
-                $dateSbYear = $gregorianYearCT + 1;
+                $dateSbDay = ($selectedDay+$dif) - $daysInMonth;
+                $dateSbYear = $selectedYear + 1;
 
             }
         }
 
         // Дата пятницы и время начала шабата
-        $difF = 5 - $gregorianDayWeekCT;
+        $difF = 5 - $selectedWeekday;
         // ???? Почему не просто == 5? иначе на шабате это тоже будет срабатывать
-        if($gregorianDayWeekCT == 5){
-            $timeC = GetSunset($gregorianMonthCT,$gregorianDayCT,$gregorianYearCT,
+        if($selectedWeekday == 5){
+            $timeC = GetSunset($selectedMonth,$selectedDay,$selectedYear,
                 $location[0], $location[1], $location[2], $elevation);
-            //if($gregorianMonthCT>3 && $gregorianMonthCT<11)
+            //if($selectedMonth>3 && $selectedMonth<11)
                 //$timeC = AddMinutes($timeC, 60);
             $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
             $timeStringC = FormatTime($timeC);
-            $dateFrMonth = $gregorianMonthCT;
-            $dateFrDay = $gregorianDayCT;
-            $dateFrYear = $gregorianYearCT;
+            $dateFrMonth = $selectedMonth;
+            $dateFrDay = $selectedDay;
+            $dateFrYear = $selectedYear;
         } else {
-            if(checkdate($gregorianMonthCT, $gregorianDayCT+$difF, $gregorianYearCT) != false){
-                $timeC = GetSunset($gregorianMonthCT,$gregorianDayCT+$difF,$gregorianYearCT,
+            if(checkdate($selectedMonth, $selectedDay+$difF, $selectedYear) != false){
+                $timeC = GetSunset($selectedMonth,$selectedDay+$difF,$selectedYear,
                     $location[0], $location[1], $location[2], $elevation);
-                //if($gregorianMonthCT>3 && $gregorianMonthCT<11)
+                //if($selectedMonth>3 && $selectedMonth<11)
                     //$timeC = AddMinutes($timeC, 60);
                 $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
                 $timeStringC = FormatTime($timeC);
-                $dateFrMonth = $gregorianMonthCT;
-                $dateFrDay = $gregorianDayCT+$difF;
-                $dateFrYear = $gregorianYearCT;
-            } elseif(checkdate($gregorianMonthCT + 1, ($gregorianDayCT+$difF) - $daysInMonth, $gregorianYearCT) != false) {
-                $timeC = GetSunset($gregorianMonthCT + 1, ($gregorianDayCT+$difF) - $daysInMonth, $gregorianYearCT,
+                $dateFrMonth = $selectedMonth;
+                $dateFrDay = $selectedDay+$difF;
+                $dateFrYear = $selectedYear;
+            } elseif(checkdate($selectedMonth + 1, ($selectedDay+$difF) - $daysInMonth, $selectedYear) != false) {
+                $timeC = GetSunset($selectedMonth + 1, ($selectedDay+$difF) - $daysInMonth, $selectedYear,
                     $location[0], $location[1], $location[2], $elevation);
-                //if(($gregorianMonthCT + 1)>3 && ($gregorianMonthCT + 1)<11)
+                //if(($selectedMonth + 1)>3 && ($selectedMonth + 1)<11)
                     //$timeC = AddMinutes($timeC, 60);
                 $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
                 $timeStringC = FormatTime($timeC);
-                $dateFrMonth = $gregorianMonthCT + 1;
-                $dateFrDay = ($gregorianDayCT+$difF) - $daysInMonth;
-                $dateFrYear = $gregorianYearCT;
-            } elseif(checkdate(1, ($gregorianDayCT+$difF) - $daysInMonth, $gregorianYearCT + 1) != false) {
-                $timeC = GetSunset(1, ($gregorianDayCT+$difF) - $daysInMonth, $gregorianYearCT + 1,
+                $dateFrMonth = $selectedMonth + 1;
+                $dateFrDay = ($selectedDay+$difF) - $daysInMonth;
+                $dateFrYear = $selectedYear;
+            } elseif(checkdate(1, ($selectedDay+$difF) - $daysInMonth, $selectedYear + 1) != false) {
+                $timeC = GetSunset(1, ($selectedDay+$difF) - $daysInMonth, $selectedYear + 1,
                                     $location[0], $location[1], $location[2], $elevation);
                 $timeC = SubtractMinutes($timeC, 18); // 18 minutes before sunset
                 $timeStringC = FormatTime($timeC);
                 $dateFrMonth = 1;
-                $dateFrDay = ($gregorianDayCT+$difF) - $daysInMonth;
-                $dateFrYear = $gregorianYearCT + 1;
+                $dateFrDay = ($selectedDay+$difF) - $daysInMonth;
+                $dateFrYear = $selectedYear + 1;
             }
         }
         echo "<!-- FRIDAY: $dateFrDay / $dateFrMonth / $dateFrYear-->\n";
@@ -421,7 +426,7 @@
 //            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
         ){
             $erevYomTov=true;
-            $firstDayCandleLigtning = new ComplexZmanimCalendar($geoLocation, $year, $month, $day);
+            $firstDayCandleLigtning = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
         }
         // TODO тут надо учесть вариант шабата после йом-това. но это потом
         if(
@@ -433,7 +438,7 @@
 //            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
         ){
             $mozeiYomTov=true;
-            $mozeiYomTovTime = new ComplexZmanimCalendar($geoLocation, $year, $month, $day);
+            $mozeiYomTovTime = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
         }
         if(
             ($jewishDayCT==15 && $jewishMonthCTName=='Nisan') ||
@@ -444,7 +449,7 @@
 //            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
         ){
             $secondDayOfYomTov=true;
-            $secondDayCandleLigtning = new ComplexZmanimCalendar($geoLocation, $year, $month, $day);
+            $secondDayCandleLigtning = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
         }
         if(
             ($jewishDayCT==22 && $jewishMonthCTName=='Nisan') ||
@@ -515,7 +520,7 @@
 
         // Если маарив начинается после 17:40 - то нет маарива в 18
 
-        $maarivPossibleTime = GetSunsetDegreesBelowHorizon($month, $day, $year, 6, $location[0], $location[1], $location[2], $elevation);
+        $maarivPossibleTime = GetSunsetDegreesBelowHorizon($selectedMonth, $selectedDay, $selectedYear, 6, $location[0], $location[1], $location[2], $elevation);
         $h = $complexZmanimCalendar->tzaisBaalHatanya->format("H");
         $m = $complexZmanimCalendar->tzaisBaalHatanya->format("i");
 
@@ -538,8 +543,8 @@
         $tishaBeAv=false;
         $tzom=false;
         echo "<!-- HE DAY:MONTH $jewishDayCT / $jewishMonthCTName -->";
-        if (($jewishDayCT==9 && $jewishMonthCTName=='Av' && $gregorianDayWeekCT!=6)||
-            ($jewishDayCT==10 && $jewishMonthCTName=='Av' && $gregorianDayWeekCT==0)
+        if (($jewishDayCT==9 && $jewishMonthCTName=='Av' && $selectedWeekday!=6)||
+            ($jewishDayCT==10 && $jewishMonthCTName=='Av' && $selectedWeekday==0)
         ){
             $tishaBeAv=true;
         }
@@ -549,10 +554,10 @@
                 ($jewishDayCT==13 && $jewishMonthCTName=='Adar') ||
                 ($jewishDayCT==3 && $jewishMonthCTName=='Tishri') ||
                 ($jewishDayCT==10 && $jewishMonthCTName=='Tevet') ||
-                ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz' && $gregorianDayWeekCT!=6) ||
-                ($jewishDayCT==18 && $jewishMonthCTName=='Tammuz' && $gregorianDayWeekCT==0) ||
-                ($jewishDayCT==9 && $jewishMonthCTName=='Av' && $gregorianDayWeekCT!=6) ||
-                ($jewishDayCT==10 && $jewishMonthCTName=='Av' && $gregorianDayWeekCT==0)
+                ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz' && $selectedWeekday!=6) ||
+                ($jewishDayCT==18 && $jewishMonthCTName=='Tammuz' && $selectedWeekday==0) ||
+                ($jewishDayCT==9 && $jewishMonthCTName=='Av' && $selectedWeekday!=6) ||
+                ($jewishDayCT==10 && $jewishMonthCTName=='Av' && $selectedWeekday==0)
         ){
             $tzom=true;
         }
@@ -592,7 +597,7 @@
                 </div>
                 <div class="col-3 date">
                     <div>
-                        <?php echo $gregorianDayCT . " " . $gregorianMonthNames[$gregorianMonthCT - 1] . " " . $gregorianYearCT; ?>
+                        <?php echo $selectedDay . " " . $gregorianMonthNames[$selectedMonth - 1] . " " . $selectedYear; ?>
                     </div>
                 </div>
             </div>
@@ -607,9 +612,9 @@
                                     </div>
 
                                     <div class="leftside-time" >
-                                    <?php if($gregorianDayWeekCT==0){
+                                    <?php if($selectedWeekday==0){
                                         echo "8:00";
-                                    }elseif ($gregorianDayWeekCT==6){
+                                    }elseif ($selectedWeekday==6){
                                         echo "--:--";
                                     }else{
                                         echo "7:30";
@@ -620,7 +625,7 @@
                                 <div id='shakharit830' class="white">
                                     <div class="leftside-title">
                                         <?php
-                                        if ($shabesMevorkhim && $gregorianDayWeekCT==6){
+                                        if ($shabesMevorkhim && $selectedWeekday==6){
                                             print "<span>Теилим</span><span>תהילים</span>";
                                         }else{
                                             print "<span>{$localNames['Shacharit']}</span>";
@@ -628,9 +633,9 @@
                                         ?>
                                     </div>
                                     <div class="leftside-time" >
-                                        <?php if($gregorianDayWeekCT==0){
+                                        <?php if($selectedWeekday==0){
                                             echo "9:00";
-                                        }elseif ($gregorianDayWeekCT==6){
+                                        }elseif ($selectedWeekday==6){
                                             if($shabesMevorkhim){
                                                 echo "8:30";
                                             }else{
@@ -649,9 +654,9 @@
                                         <span><?php echo $localNames['Shacharit'] ?></span>
                                     </div>
                                     <div class="leftside-time" >
-                                        <?php if($gregorianDayWeekCT==0){
+                                        <?php if($selectedWeekday==0){
                                             echo "--:--";
-                                        }elseif ($gregorianDayWeekCT==6){
+                                        }elseif ($selectedWeekday==6){
                                             echo "--:--";
                                         }else{
                                             echo "9:15";
@@ -673,7 +678,7 @@
                                     </div>
                                     <div class="leftside-time">
                                         <?php
-                                            if ($gregorianDayWeekCT==6){
+                                            if ($selectedWeekday==6){
                                                 echo "--:--";
                                             }else{
                                                 echo "11:00";
@@ -735,7 +740,7 @@
                                                 $found = false;
 //                                                while (($data = fgetcsv($handle, 1000, ",", $escape="")) !== FALSE) {
                                                 while (($data = fgetcsv($handle, $length=null, $separator=",", $enclosure = "\"", $escape="")) !== FALSE) {
-                                                    if($data[0]==  $gregorianDayCT && $data[1]== $gregorianMonthCT){
+                                                    if($data[0]==  $selectedDay && $data[1]== $selectedMonth){
                                                         echo $data[2];
                                                         $found = true;
                                                         $temp = explode(":", $data[2]);
@@ -744,7 +749,7 @@
                                                     }
                                                 }
                                                 if(!$found){
-                                                    echo "<!-- no minha record for $gregorianDayCT && $gregorianMonthCT -->";
+                                                    echo "<!-- no minha record for $selectedDay && $selectedMonth -->";
                                                     $t = SubtractMinutes($sunset, 20);
                                                     echo FormatTime($t);
 //                                                    echo FormatTime(SubtractMinutes($sunset, 20));
@@ -782,7 +787,7 @@
                                             $found = false;
 //                                            while (($data = fgetcsv($handle, $length=1000, $delimiter=",", $escape="")) !== FALSE) {
                                             while (($data = fgetcsv($handle, $length=null, $separator=",", $enclosure = "\"", $escape="")) !== FALSE) {
-                                                if($data[0]==  $gregorianDayCT && $data[1]== $gregorianMonthCT){
+                                                if($data[0]==  $selectedDay && $data[1]== $selectedMonth){
                                                     echo $data[2];
                                                     $found = true;
                                                     $temp = explode(":", $data[2]);
@@ -791,7 +796,7 @@
                                                 }
                                             }
                                             if(!$found){
-                                                echo "<!-- no maariv record for $gregorianDayCT && $gregorianMonthCT -->";
+                                                echo "<!-- no maariv record for $selectedDay && $selectedMonth -->";
                                                 echo FormatTime($firstMaarivTime);
                                                 $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
                                             }
@@ -1052,7 +1057,7 @@
                 if(isset($interval)) {
                     print "
                     // secondDayOfPesakh =" . $secondDayOfPesakh->format('Y-m-d') . "\n" .
-                        "// today =" . $today->format('Y-m-d') . "\n" .
+                        "// today =" . $selectedDate->format('Y-m-d') . "\n" .
                         "// interval =" . $interval->format('%a') . "\n" .
                         "// days =" . $interval->d . "\n";
                 }else{
@@ -1128,12 +1133,12 @@
     </script>
     <?php
 
-        if($gregorianDayWeekCT==0){
+        if($selectedWeekday==0){
             $timers['shakharit730'] =  computeDiff2(8,0);
             $timers['shakharit830'] =  computeDiff2(9,0);
             $timers['shakharit915'] = 0;
             $timers['shakharit1100'] =  computeDiff2(11,0);
-        }elseif ($gregorianDayWeekCT==6){
+        }elseif ($selectedWeekday==6){
             $timers['shakharit730'] = 0;
             $timers['shakharit830'] = 0;
             $timers['shakharit915'] = 0;
