@@ -19,6 +19,8 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: calendar, bcmath, mbstring
           tools: composer:v2
+          # JIT is unnecessary for HTTP tests and conflicts with runner extensions.
+          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
       - run: composer install --no-interaction --prefer-dist
       - name: Run HTTP integration tests
         run: |
