@@ -6,7 +6,7 @@ import json
 year = int(sys.argv[1])
 month = int(sys.argv[2])
 a = hebrewcal.Month(year, month)
-cur_month = hebrewcal.Month(year, month-1)
+cur_month = hebrewcal.Month(year, month)
 #print(a)
 
 result = a.molad_announcement()

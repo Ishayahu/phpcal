@@ -71,6 +71,31 @@
 
 
 
+    $localNames = array(
+
+        'Shacharit' => 'Шахарит',
+        'Mincha Gdola' => 'Минха гдола',
+        'Mincha' => 'Минха',
+        'Mincha before sunset' => 'Минха перед шкией',
+        'Maariv at nightfall' => 'Маарив самый ранний',
+        'Maariv' => 'Маарив',
+        'Dawn' => 'Рассвет',
+        'Sunrise' => 'Восход солнца',
+        'Latest shema' => 'Конец чтения Шма',
+        'Midday' => 'Полдень',
+        'Sunset' => 'Заход солнца',
+        'Nightfall' => 'Выход звёзд',
+        'Candle lighting' => 'Зажигание свечей',
+        'Shabbat ends' => 'Выход шаббата',
+        'Yom tov ends' => 'Выход йом това',
+        'Kabbalat shabbat' => 'Кабалат шаббат',
+        'Shacharit shabbat' => 'Шахарит в шаббат',
+        'Shacharit yom tov' => 'Шахарит в йом тов',
+        'Adv1' => 'Урок хасидута от главного раввина России р. Берл Лазара в шабат',
+        'Adv2' => 'Урок по Таньи от главного раввина России р. Берл Лазара в воскресенье',
+        'Adv3' => 'Урок Талмуда по будням с р.&nbsp;Марзелем',
+        'Dedic' => 'В память р. Исроэль Рэфоэля сына р. Арье Зеева',
+    );
 
 
 
@@ -429,7 +454,7 @@
 
         // Зимой три маарива, летом - три минхи
         // TODO надо будет автоматом переходить, пока не ясно когда
-        $leto = false;
+        $leto = true;
 
         // Если маарив начинается после 17:40 - то нет маарива в 18
 
@@ -447,6 +472,8 @@
         }else{
             $maariv18 = true;
         }
+        // Шия сказал 2025-11-18
+        $maariv18 = false;
 
 
 
@@ -621,20 +648,20 @@
                                         ?>
                                     </div>
                                 </div>
-                        <?php
-                        if ($leto){
-                            $timers['minkha1800'] =  computeDiff2(18,0);
-                            echo "
-                        <!-- Минха 3 -->
-                                <div id='minkha1800' class=\"white\">
-                                    <div class=\"leftside-title\">
-                                        <span>Минха</span><span>מנחה</span>
-                                    </div>
-                                    <div class=\"leftside-time\">18:00</div>
-                                </div>
-                            ";
-                        }
-                        ?>
+<!--                        --><?php
+//                        if ($leto){
+//                            $timers['minkha2000'] =  computeDiff2(20,0);
+//                            echo "
+//                        <!-- Минха 3 -->
+//                                <div id='minkha2000' class=\"white\">
+//                                    <div class=\"leftside-title\">
+//                                        <span>Минха</span><span>מנחה</span>
+//                                    </div>
+//                                    <div class=\"leftside-time\">20:00</div>
+//                                </div>
+//                            ";
+//                        }
+//                        ?>
 
                         <!-- Минха 2 -->
                                 <div id='minkhaktana' class="white">
@@ -693,8 +720,32 @@
                                                     $timers['maariv'] =  computeDiff2($shabatHours,$shabatMinutes);
 
                                                 }else{
-                                                    echo FormatTime($firstMaarivTime);
-                                                    $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
+//                                                    echo FormatTime($firstMaarivTime);
+//                                                    $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
+
+                                                    if (($handle = @fopen("maariv.csv", "r")) !== FALSE) {
+                                                        $found = false;
+                                                        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+                                                            if($data[0]==  $gregorianDayCT && $data[1]== $gregorianMonthCT){
+                                                                echo $data[2];
+                                                                $found = true;
+                                                                $temp = explode(":", $data[2]);
+                                                                print("<!--".$temp[0]." -- ".$temp[1]."-->");
+                                                                $timers['maariv'] =  computeDiff2($temp[0],$temp[1]);
+                                                            }
+                                                        }
+                                                        if(!$found){
+                                                            echo "<!-- no maariv record for $gregorianDayCT && $gregorianMonthCT -->";
+                                                            echo FormatTime($firstMaarivTime);
+                                                            $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
+                                                        }
+
+                                                        fclose($handle);
+                                                    }else{
+                                                        echo "<!-- no file -->";
+                                                        echo FormatTime($firstMaarivTime);
+                                                        $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
+                                                    }
 
                                                 }
                                             }  else {
@@ -726,7 +777,26 @@
                                 </div>
 
                             ";
-                        }
+}
+                            echo "
+                        <!-- Маарив 20 -->
+                                <div id='maariv2000' class=\"white\">
+                                    <div class=\"leftside-title\">
+                                        <span>Маарив</span><span>מעריב</span>
+                                    </div>
+                                    ";
+                            if ($gregorianDayWeekCT==6){
+                                $timers['maariv2000'] =  computeDiff2(0,0);
+                                echo "<div class=\"leftside-time\">--:--</div>";
+                            }else{
+                                $timers['maariv2000'] =  computeDiff2(20,0);
+                                echo "<div class=\"leftside-time\">20:00</div>";
+                            }
+                            echo "
+                                </div>
+
+                            ";
+                        
                         ?>
 
                         <!-- Маарив 22 -->
@@ -749,28 +819,38 @@
                                         }
                                     ?>
                                 </div>
+                    <!-- Маарив 23 -->
+                    <div id='maariv2300' class="white">
+                        <div class="leftside-title">
+                            <span><?php echo $localNames['Maariv'] ?></span>
+                        </div>
+                        <?php
+                        print '<div class="leftside-time">23:00</div>';
+                        $timers['maariv2300'] =  computeDiff2(23,0);
+                        ?>
+                    </div>
                 </div>
                 <!-- Часы + Вставка-->
                 <div class="col-6" id='content'>
                     <div class="canva_wrapper">
                         <div id="adverbs_left" class="adverbs left">
-                            <strong style="text-align: center;width: 100%;display: block;">Айом Йом</strong>
-                            <div>
+<!--                            <strong style="text-align: center;width: 100%;display: block;">Айом Йом</strong>-->
+<!--                            <div>-->
 
                             <?php
                                 //echo (file_exists(getcwd()."/left.txt")) ? file_get_contents(getcwd()."/left.txt") : "";
-                                include("haiomFromChabad.php");
+//                                include("haiomFromChabad.php");
                             ?>
-                            </div>
+<!--                            </div>-->
                         </div>
                         <canvas id='clock' width='550' height='550' >Извините, ваш браузер не поддерживает тег canvas</canvas>
                         <div id="adverbs_right" class="adverbs right">
-                            <strong style="text-align: center;width: 100%;display: block;">Рамбам</strong><br/>
+<!--                            <strong style="text-align: center;width: 100%;display: block;">Рамбам</strong><br/>-->
                             <div>
 
                             <?php
                                 //echo (file_exists(getcwd()."/right.txt")) ? file_get_contents(getcwd()."/right.txt") : "";
-                                include("rambam.php");
+//                                include("rambam.php");
                             ?>
                             </div>
                         </div>
@@ -882,7 +962,8 @@
                                     <span class="leftside-title">Урок по Таньи от главного раввина России р. Берл Лазара в воскресенье
                                     </span>
                                     <span class="leftside-title">
-                                         שיעור תניא יום ראשון בבוקר עם&nbsp;הרב&nbsp;הראשי&nbsp;שליט''א</span>
+                                         שיעור תניא יום ראשון בבוקר עם&nbsp;הרב&nbsp;הראשי&nbsp;שליט''א
+                                    </span>
                                     <span class="leftside-time">10:00</span>
                                 </div>
 

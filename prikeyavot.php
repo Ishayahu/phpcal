@@ -81,11 +81,13 @@ function getPirkeyAvotPerek($debug=false)
     $perekNumber = bcmod($shabats, 6) + 1;
     // Если сейчас ПОСЛЕ 9 ава и 9 ава выпадало на шабат - вычитаем одну главу, так как
     // 9 ава в шабат не читают
-    if($today>$tishaBeAv && date("w", strtotime($tishaBeAv)) == '6'){
+    if($today>$tishaBeAv &&
+        (date("w", strtotime($tishaBeAv)) == '6' ||
+            date("w", strtotime($tishaBeAv)) == '7')){
         $perekNumber--;
     }
-    if ($perekNumber == 0) {
-        $perekNumber = 6;
+    if ($perekNumber <= 0) {
+        $perekNumber += 6;
     }
     // успеваем до Рош аШоно
     // нам осталось ещё глав:

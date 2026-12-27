@@ -1,0 +1,264 @@
+@font-face  {
+    font-family: "Friz QuadrataC Bold";
+    src:
+      url("/fonts/FrizQuadrataC-Bold.otf")
+}
+@font-face  {
+    font-family: "Friz QuadrataC";
+    src:
+      url("/fonts/FrizQuadrataC.otf")
+}
+
+@font-face  {
+    font-family: "Noto Sans Bold";
+    src:
+      url("/fonts/Noto_Sans/static/NotoSans-Bold.ttf")
+}
+@font-face  {
+    font-family: "Noto Sans";
+    src:
+      url("/fonts/Noto_Sans/static/NotoSans-Regular.ttf")
+}
+html{
+    --topbar_height: 11vh;
+    --topbar_bottom_height: 1vh;
+}
+
+body{
+    width: 100vw;
+    height: 100vh;
+    background-image: url("/img/bkg.jpg");
+    background-size: 100% 100%;
+}
+.topbar{
+    /*height: 10%;*/
+    height: var(--topbar_height);
+    background: linear-gradient(#DEB57F, #A77945);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.synagogue_title{
+    /*font-size: 75px;*/
+    font-size: 100px;
+    /*font-family: "Noto Sans Bold";*/
+    font-family: "Friz QuadrataC Bold";
+}
+.topbar-bottom{
+    /*height: 1%;*/
+    height: var(--topbar_bottom_height);
+    background: #411D05;
+}
+.logo{
+    position: absolute;
+    top: 0;
+    --size: 300px;
+    left: 30px;
+    width: var(--size);
+    height: var(--size);
+    background: linear-gradient(45deg, #DEB57F, #A77945 50%, #DEB57F 100%);
+    /*border-width: 10px;*/
+    /*border-style: solid;*/
+    /*border-color: black;*/
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+.logo-background{
+    background: #EBD4B4;
+    border-radius: 50%;
+    --size: 280px;
+    vertical-align: top;
+    width: var(--size);
+    height: var(--size);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+.logo img{
+    --size: 250px;
+    width: var(--size);
+    height: calc(var(--size) * 0.85);
+    position: absolute;
+    top: 25px;
+}
+.center{
+    /*height: calc(100vh - 10% - 1% - 5vh)*/
+    height: calc(100vh - var(--topbar_height) - var(--topbar_bottom_height) - 5vh)
+    /*height: calc(-11% + 95vh)*/
+    /*height: calc(95vh -11%)*/
+}
+.central-block{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 3vh;
+    padding-bottom: 1vh;
+}
+.torasection{
+    height: 9vh;
+    width: 21vw;
+    border-color: #6E5036;
+    border-width: 5px;
+    border-style: solid;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /*font-family: "Noto Sans Bold";*/
+    font-family: 'Friz QuadrataC Bold';
+    font-size: 75px;
+    color: #3B0400;
+}
+.torasection div{
+    text-align: center;
+}
+.clock{
+    position: relative;
+    width: 16vw;
+    height: 29vh;
+
+}
+.clock img{
+    position: absolute;
+    width: 16vw;
+    height: 29vh;
+}
+#clock_canvas{
+    position: absolute;
+    z-index: 2;
+    width: 16vw;
+    height: 29vh;
+
+}
+.adv_block{
+    display: flex;
+    justify-content: space-between;
+    width: 45vw;
+}
+.adv_wrapper{
+    height: 31vh;
+    width: 14vw;
+    background: linear-gradient(45deg, #DEB57F, #A77945 50%, #DEB57F 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.adv{
+    background-image: url("/img/bkg.jpg");
+    height: calc(30vh - 15px);
+    width: calc(13vw - 15px);
+    font-family: "Noto Sans Bold";
+    font-size: 44px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.adv_title_rus{
+    font-family: 'Friz QuadrataC Bold';
+}
+.adv_time{
+    font-size: 60px;
+}
+.dedication{
+    height: 5vh;
+    width: 45vw;
+    background: linear-gradient(to bottom left, #DEB57F, #A77945);
+    display: flex;
+    justify-content: center;
+    /*font-family: "Noto Sans Bold";*/
+    font-family: 'Friz QuadrataC Bold';
+    font-size: 50px;
+    text-align: center;
+    align-items: center;
+}
+.time_wrapper{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+.time_items{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding-top: 3vh;
+    padding-bottom: 1vh;
+    /*font-family: 'Noto Sans Bold';*/
+    font-family: 'Friz QuadrataC';
+    font-weight: 800;
+}
+.date_j{
+    font-size: 50px;
+    /*font-family: Noto Sans Bold;*/
+    font-family: 'Friz QuadrataC Bold';
+    text-align: end;
+    color: #3B0400;
+}
+.date_g{
+    font-size: 50px;
+    /*font-family: Noto Sans Bold;*/
+    font-family: 'Friz QuadrataC Bold';
+    text-align: start;
+    color: #3B0400;
+}
+.time_item{
+    min-height: 5vh;
+    width: 24vw;
+    border-color: #6E5036;
+    border-width: 2px;
+    border-style: solid;
+    /*display: flex;*/
+    /*justify-content: space-between;*/
+    /*align-items: center;*/
+    padding-left: 10px;
+    padding-right: 10px;
+}
+.time_item > .titles{
+    display: flex;
+    justify-content: space-between;
+}
+.time_item .title{
+    font-size: 35px;
+    /*font-family: "Noto Sans";*/
+    font-family: 'Friz QuadrataC';
+}
+.time_item > .time{
+    width: 100%;
+    text-align: center;
+    font-size: 45px;
+    font-family: "Noto Sans";
+    font-weight: bold;
+}
+.bottom{
+    height: 5vh;
+    border-top-color: #6E5036;
+    border-top-width: 10px;
+    border-top-style: solid;
+    display: flex;
+    justify-content: center;
+    /*font-family: "Noto Sans Bold";*/
+    font-family: 'Friz QuadrataC Bold';
+    font-size: 50px;
+    text-align: center;
+    color: #3B0400;
+}
+
+.gone{
+    position: relative;
+}
+.gone:after{
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(255,255,255,0.5);
+
+}

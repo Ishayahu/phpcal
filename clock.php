@@ -56,6 +56,9 @@
 //            print("2022-12-6 16:08"<"2022-12-7 09:28");
 //            print($t->format('Y-n-j H:i').'\n');
 //            print(date('Y-n-j H:i'));
+            if(!$t)
+                return "--:--";
+
             if($t->format('Y-n-j H:i')<date('Y-n-j H:i')){
                 return 0;
             }
@@ -143,6 +146,8 @@
 
         }
         function FormatTime($zman) {
+            if(!$zman)
+                return "--:--";
             $hour = (int)$zman->format("H");
             $min = (int)$zman->format("i");
             if ($min < 10)
@@ -292,7 +297,7 @@
         <?php
         foreach ($timers as $key => $value){
             if($value!==false){
-                $value = $value*60*1000;
+                $value = (int)$value*60*1000;
                 print "
                     <script>
                         window.$key = setTimeout(()=>{

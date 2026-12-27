@@ -22,7 +22,8 @@ $dom = new DOMDocument;
 $dom->loadHTML($html);
 $xpath = new DOMXPath($dom);
 $nodes = $xpath->query("//article/details[5]/div/*/strong");
-echo $nodes[0]->nodeValue;
+if($nodes[0])
+    echo $nodes[0]->nodeValue;
 // handle errors
 libxml_clear_errors();
 // restore

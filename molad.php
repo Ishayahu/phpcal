@@ -5,16 +5,22 @@
  * Date: 19.08.2022
  * Time: 10:40
  */
-function molad()
+function molad($today)
 {
 
+    if(!$today) {
+        $gregorianMonthCT = date("n");
+        $gregorianDayCT = date("j");
+        $gregorianYearCT = date("Y");
+    }else{
+        $gregorianYearCT = $today[0];
+        $gregorianMonthCT = $today[1];
+        $gregorianDayCT = $today[2];
+    }
 
-    $gregorianMonthCT = date("n");
-    $gregorianDayCT = date("j");
-    $gregorianYearCT = date("Y");
-    if(isset($_GET['day'])) $gregorianDayCT = $_GET['day'];
-    if(isset($_GET['month'])) $gregorianMonthCT = $_GET['month'];
-    if(isset($_GET['year'])) $gregorianYearCT = $_GET['year'];
+//    if(isset($_GET['day'])) $gregorianDayCT = $_GET['day'];
+//    if(isset($_GET['month'])) $gregorianMonthCT = $_GET['month'];
+//    if(isset($_GET['year'])) $gregorianYearCT = $_GET['year'];
 
     $jdNumberCT = gregoriantojd($gregorianMonthCT, $gregorianDayCT, $gregorianYearCT);
     $jdNumberCTNextShabes = $jdNumberCT+7;
@@ -42,11 +48,22 @@ function molad()
         '5' => "йом хамиши",
         '6' => "йом шиши",
         '7' => "шабат кодеш");
-//    print '"E:\Program Files\Python39\python.exe" D:\YandexDisk\Sites\jewwish_calendar\php\molad.py ' .$jewishYearCT
-//        ." $jewishDayCT / $jewishMonthCT ->  $pyjewishMonthCT <br />";
-    $a = shell_exec('"E:\Program Files\Python39\python.exe" D:\YandexDisk\Sites\jewwish_calendar\php\molad.py '.$jewishYearCT.' '. $pyjewishMonthCT);
-//    $a = shell_exec('/usr/local/bin/python3.8 /usr/local/www/zmanim/molad.py');
+//    print '"c:\Python310\python.exe" D:\YandexDisk\Sites\jewwish_calendar\php\molad.py '.$jewishYearCT.' '. $pyjewishMonthCT;
+    //FreeBSD
+    $os = php_uname('s');
+    $a = '';
+    if($os=='Windows NT'){
+        $a = shell_exec('"c:\Python310\python.exe" D:\YandexDisk\Sites\jewwish_calendar\php\molad.py '.$jewishYearCT.' '. $pyjewishMonthCT);
+    }else if ($os == 'FreeBSD'){
+        $a = shell_exec('//usr/local/bin/python3.11 /usr/local/www/apache24/data/molad.py '.$jewishYearCT.' '. $pyjewishMonthCT);
+    }else if ($os == 'Linux'){
+        $a = shell_exec('/usr/bin/python3 /var/www/html/molad.py '.$jewishYearCT.' '. $pyjewishMonthCT);
+    }
+//    $a = shell_exec('/usr/local/bin/python3.9 /usr/local/www/zmanim.lasil.ru/molad.py '.$jewishYearCT.' '. $pyjewishMonthCT);
+
+//
 //print $a;
+
     $decoded = json_decode($a, true);
 
     $daysInHodesh = $decoded["last_day_of_month"];
@@ -58,11 +75,12 @@ function molad()
         $moladWeekDay = $decoded['weekday'];
         $moladWeekDayName = $daysOfWeek[$moladWeekDay];
         $result =  "Молад будет в $moladWeekDayName
- в ${decoded['hour']} часов,
-  ${decoded['minutes']} минут и ${decoded['parts']} частей";
+ в {$decoded['hour']} часов,
+  {$decoded['minutes']} минут и {$decoded['parts']} частей";
 } else {
         $result = false;
     }
     return $result;
 }
+
 //print molad();

@@ -10,13 +10,11 @@
         <meta http-equiv="refresh" content="3600">
         <meta http-equiv="Cache-Control" content="no-cache">
         <?php
-        if($_SERVER['SERVER_ADDR']=='127.0.0.1' || $_SERVER['SERVER_ADDR']=='172.22.0.127') {
+	        error_reporting(E_ERROR | E_PARSE | E_NOTICE);
         ?>
-            <link rel="stylesheet" type="text/css" href="style.css">
-            <link rel="stylesheet" type="text/css" href="style2.css">
-        <?php }else{ ?>
-            <link rel="stylesheet" type="text/css" href="zmanim.lasil.ru.css">
-        <?php } ?>
+<!--        <link rel="stylesheet" type="text/css" href="style.css">-->
+<!--        <link rel="stylesheet" type="text/css" href="style2.css">-->
+        <link rel="stylesheet" type="text/css" href="/css/zmanim.lasil.ru.v2.css">
         <script language="JavaScript" src="prevnext.js"></script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
     </head>
@@ -72,8 +70,9 @@
         $day = date("j");
         $month = date("n");
         $year = date("Y");
-        require "molad.php";
-        $shabesMevorkhim = molad();
+//        require "molad.php";
+//        $shabesMevorkhim = molad();
+        $shabesMevorkhim = "";
 //        $gregorianMonthCT = '7';
 //        $gregorianDayCT = '16';
 //        $gregorianYearCT = '2022';
@@ -222,7 +221,15 @@
         );
 
         $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
-        $localNames = array('ru' => $localisation_ru,
+        if (isSet($_REQUEST["lang"])) {
+            $lang = $_REQUEST["lang"];
+        }
+        if(!$lang){
+            $lang = 'ru';
+        }
+        $localNames = array(
+            'ru' => $localisation_ru,
+            'ja' => $localisation_ru,
             'en' => $localisation_en,
             'he' => $localisation_he,
             )[$lang];
@@ -503,6 +510,7 @@
 
         // Зимой три маарива, летом - три минхи
         // TODO надо будет автоматом переходить, пока не ясно когда
+        $leto = true;
         $leto = false;
 
         // Если маарив начинается после 17:40 - то нет маарива в 18
@@ -521,6 +529,8 @@
         }else{
             $maariv18 = true;
         }
+        // Шия сказал 2025-11-18
+        $maariv18 = false;
 
 
 
@@ -551,17 +561,21 @@
         // my debugs
         $roshChodeshDebug = false;
     ?>
-        <div class="container-fluid" style="height: 100%">
-            <div class="row" id='header'>
+        <div class="container" style="height: 100%">
+            <div class="row">&nbsp;</div>
+            <div class="row">
                 <!-- Header -->
-                <div class="col-12 white">
+                <div class="col-1">&nbsp;</div>
+                <div class="col-10 title-wrapper">
                     <span class="title">
                         Синагога
-                        <span class="synagogue-name">'Бейт Менахем - ХАБАД Любавич'</span>
+                        <span class="synagogue-name">«Бейт Менахем - ХАБАД Любавич»</span>
                         Марьина Роща
                     </span>
                 </div>
+                <div class="col-1">&nbsp;</div>
             </div>
+            <div class="row">&nbsp;</div>
             <div class="row" id="subheader">
                 <div class="col-3 date">
                     <div id="jewishDate">
@@ -570,10 +584,7 @@
                 </div>
                 <div class="col-6">
                     <div class="parsha">
-                        <span class="parsha-title">
-                            Глава Торы
-                        </span>
-                        <br>
+
                         <span class="font-size: <?php if(strpos($torasections, ' ') !== false){echo "parsha-name40";}else{echo "parsha-name70";} ?>">
                                     <?php echo $torasections; ?>
                         </span>
@@ -612,7 +623,7 @@
                                         if ($shabesMevorkhim && $gregorianDayWeekCT==6){
                                             print "<span>Теилим</span><span>תהילים</span>";
                                         }else{
-                                            print "<span>${localNames['Shacharit']}</span>";
+                                            print "<span>{$localNames['Shacharit']}</span>";
                                         }
                                         ?>
                                     </div>
@@ -695,7 +706,7 @@
                                         ?>
                                     </div>
                                 </div>
-                        <?php
+<!--                        --><?php
                         if ($leto){
                             $timers['minkha1800'] =  computeDiff2(18,0);
                             echo "
@@ -722,7 +733,8 @@
                                             // проверяем есть ли файл с ручным временем. если есть - используем его
                                             if (($handle = @fopen("minha.csv", "r")) !== FALSE) {
                                                 $found = false;
-                                                while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+//                                                while (($data = fgetcsv($handle, 1000, ",", $escape="")) !== FALSE) {
+                                                while (($data = fgetcsv($handle, $length=null, $separator=",", $enclosure = "\"", $escape="")) !== FALSE) {
                                                     if($data[0]==  $gregorianDayCT && $data[1]== $gregorianMonthCT){
                                                         echo $data[2];
                                                         $found = true;
@@ -732,7 +744,7 @@
                                                     }
                                                 }
                                                 if(!$found){
-                                                    echo "<!-- no record for $gregorianDayCT && $gregorianMonthCT -->";
+                                                    echo "<!-- no minha record for $gregorianDayCT && $gregorianMonthCT -->";
                                                     $t = SubtractMinutes($sunset, 20);
                                                     echo FormatTime($t);
 //                                                    echo FormatTime(SubtractMinutes($sunset, 20));
@@ -757,30 +769,81 @@
                                     </div>
                                     <div class="leftside-time">
                                         <?php
-                                            if ($firstMaarivTime != ""){
+//                                            if ($firstMaarivTime != ""){
+//                                                echo FormatTime($firstMaarivTime);
+//                                                $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
+//                                            }  else {
+//                                                echo "---";
+//                                                $timers['maariv'] = 0;
+//                                            }
+
+
+                                        if (($handle = @fopen("maariv.csv", "r")) !== FALSE) {
+                                            $found = false;
+//                                            while (($data = fgetcsv($handle, $length=1000, $delimiter=",", $escape="")) !== FALSE) {
+                                            while (($data = fgetcsv($handle, $length=null, $separator=",", $enclosure = "\"", $escape="")) !== FALSE) {
+                                                if($data[0]==  $gregorianDayCT && $data[1]== $gregorianMonthCT){
+                                                    echo $data[2];
+                                                    $found = true;
+                                                    $temp = explode(":", $data[2]);
+                                                    print("<!--".$temp[0]." -- ".$temp[1]."-->");
+                                                    $timers['maariv'] =  computeDiff2($temp[0],$temp[1]);
+                                                }
+                                            }
+                                            if(!$found){
+                                                echo "<!-- no maariv record for $gregorianDayCT && $gregorianMonthCT -->";
                                                 echo FormatTime($firstMaarivTime);
                                                 $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
-                                            }  else {
-                                                echo "---";
-                                                $timers['maariv'] = 0;
                                             }
+
+                                            fclose($handle);
+                                        }else{
+                                            echo "<!-- no file -->";
+                                            echo FormatTime($firstMaarivTime);
+                                            $timers['maariv'] =  computeDiff2($firstMaarivTime[0],$firstMaarivTime[1]);
+                                        }
+
+
+
+
+
                                         ?>
                                     </div>
                                 </div>
                         <?php
                         if ($maariv18){
-                            $timers['maariv'] =  computeDiff2(18,0);
+                            $timers['maariv1800'] =  computeDiff2(18,0);
                             echo "
                         <!-- Маарив 18 -->
                                 <div id='maariv1800' class=\"white\">
                                     <div class=\"leftside-title\">
-                                        <span>${localNames['Maariv']}</span>
+                                        <span>{$localNames['Maariv']}</span>
                                     </div>
                                     <div class=\"leftside-time\">18:00</div>
                                 </div>
                             ";
                         }
                         ?>
+                        <?php
+                        if (false){
+                            if($firstMaarivTime[0]>=20 || ($firstMaarivTime[0]==19 && $firstMaarivTime[1]>=51)){
+                                print '<div class="leftside-time">--:--</div>';
+                                $timers['maariv2000'] =  0;
+                            }else {
+                                $timers['maariv2000'] = computeDiff2(20, 0);
+                                echo "
+                            <!-- Маарив 20 -->
+                                    <div id='maariv2000' class=\"white\">
+                                        <div class=\"leftside-title\">
+                                            <span>{$localNames['Maariv']}</span>
+                                        </div>
+                                        <div class=\"leftside-time\">20:00</div>
+                                    </div>
+                                ";
+                            }
+                        }
+                        ?>
+
 
                         <!-- Маарив 22 -->
                                 <div id='maarivlast' class="white">
@@ -797,6 +860,16 @@
                                         }
                                     ?>
                                 </div>
+                        <!-- Маарив 23 -->
+<!--                                <div id='maariv2300' class="white">-->
+<!--                                    <div class="leftside-title">-->
+<!--                                        <span>--><?php //echo $localNames['Maariv'] ?><!--</span>-->
+<!--                                    </div>-->
+<!--                                    --><?php
+//                                        print '<div class="leftside-time">23:00</div>';
+//                                        $timers['maariv2300'] =  computeDiff2(23,0);
+//                                    ?>
+<!--                                </div>-->
                 </div>
 
                 <!-- Правый блок со временем -->
@@ -863,92 +936,92 @@
         </div>
 
     <script type='text/javascript'>
-        let oldSeconds = 0;
-        let curDate = new Date();
-        function updateClock() {
-            let t = new Date();
-            // обновим страницу чтобы была новая дата
-            if (t.getDate()!=curDate.getDate()){
-                window.location.reload();
-            }
-            let clockArms = [t.getHours(), t.getMinutes(), t.getSeconds()];
-            if (clockArms[2] == oldSeconds) return; //секунды не менялись? выйти
-            oldSeconds = clockArms[2];
-
-            let c = document.getElementById('clock');
-            let ctx = c.getContext('2d');
-            //очистить канву:
-            ctx.fillStyle = 'rgba(0, 0, 0, 0)';
-            ctx.fillRect(0, 0, c.width, c.height);
-            //нарисовать контур часов:
-
-            let x = Math.round(c.width/2);
-            let y = Math.round(c.height/2);
-            let r = Math.round(Math.min(x,y))-4;
-            ctx.beginPath();
-            ctx.arc(x,y,r,0,2*Math.PI,true);
-            ctx.fillStyle = 'rgb(255,255,255)';
-            ctx.fill();
-
-            ctx.lineWidth = 4;
-            ctx.shadowColor = 'rgb(128,0,0)';
-            ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = 0;
-            ctx.shadowBlur = 0;
-            //enableShadow(ctx, false);
-            ctx.strokeStyle = 'rgb(235,215,180)';
-            ctx.stroke();
-            ctx.closePath();
-
-            //нарисовать метки циферблата и цифры:
-            ctx.save();
-            ctx.textBaseline = 'middle';
-            ctx.textAlign = 'center';
-
-
-            let delta = Math.max(8,Math.round(r/10)); //для размера шрифта и отсечек
-            ctx.font = 'bold '+delta+'pt sans-serif';
-            let u=Math.PI/2;
-            let r1=r-delta;
-            for (let i=1; i<=12; i++) {
-                ctx.beginPath();
-                let x1 = x+Math.round(r1*Math.cos(u)), //так можно узнать позиции делений циферблата
-                    y1 = y-Math.round(r1*Math.sin(u)),
-                    x2 = x+Math.round(r*Math.cos(u)),
-                    y2 = y-Math.round(r*Math.sin(u));
-                ctx.strokeStyle = 'rgb(99,99,99)';
-                ctx.moveTo(x1,y1);
-                //ctx.lineTo(x2,y2);
-                u+=Math.PI/6;
-                ctx.stroke();
-                ctx.closePath();
-                ctx.beginPath();
-                ctx.fillStyle = 'rgb(33,33,33)';
-                ctx.fillText (''+(13-i),x1,y1); //а так вывести цифры по часовому кругу
-                ctx.fill();
-                ctx.closePath();
-            }
-            ctx.restore();
-            //нарисовать стрелки:
-            clockArms[1] += clockArms[2] / 60;
-            clockArms[0] += clockArms[1] / 60;
-            drawClockArm(ctx, x, y, clockArms[0] * 30, 2*r/2.5 - 20, 10, 'navy');
-            drawClockArm(ctx, x, y, clockArms[1] * 6,  2*r/2.2 - 12, 6, 'darkgreen');
-            drawClockArm(ctx, x, y, clockArms[2] * 6,  2*r/2.0 - 12,  3, 'darkred');
-        }
-        function drawClockArm(ctx, x,y, degrees, len, lineWidth, style) {
-            ctx.save();
-            ctx.lineWidth = lineWidth;
-            ctx.lineCap = 'round';
-            ctx.translate(x, y);
-            ctx.rotate((degrees - 90) * Math.PI / 180);
-            ctx.strokeStyle = style;
-            ctx.beginPath();
-            ctx.moveTo(-len / 10, 0);
-            ctx.lineTo(len, 0);
-            ctx.stroke();
-            ctx.restore();
-        }
+        // let oldSeconds = 0;
+        // let curDate = new Date();
+        // function updateClock() {
+        //     let t = new Date();
+        //     // обновим страницу чтобы была новая дата
+        //     if (t.getDate()!=curDate.getDate()){
+        //         window.location.reload();
+        //     }
+        //     let clockArms = [t.getHours(), t.getMinutes(), t.getSeconds()];
+        //     if (clockArms[2] == oldSeconds) return; //секунды не менялись? выйти
+        //     oldSeconds = clockArms[2];
+        //
+        //     let c = document.getElementById('clock');
+        //     let ctx = c.getContext('2d');
+        //     //очистить канву:
+        //     ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+        //     ctx.fillRect(0, 0, c.width, c.height);
+        //     //нарисовать контур часов:
+        //
+        //     let x = Math.round(c.width/2);
+        //     let y = Math.round(c.height/2);
+        //     let r = Math.round(Math.min(x,y))-4;
+        //     ctx.beginPath();
+        //     ctx.arc(x,y,r,0,2*Math.PI,true);
+        //     ctx.fillStyle = 'rgb(255,255,255)';
+        //     ctx.fill();
+        //
+        //     ctx.lineWidth = 4;
+        //     ctx.shadowColor = 'rgb(128,0,0)';
+        //     ctx.shadowOffsetX = 0;
+        //     ctx.shadowOffsetY = 0;
+        //     ctx.shadowBlur = 0;
+        //     //enableShadow(ctx, false);
+        //     ctx.strokeStyle = 'rgb(235,215,180)';
+        //     ctx.stroke();
+        //     ctx.closePath();
+        //
+        //     //нарисовать метки циферблата и цифры:
+        //     ctx.save();
+        //     ctx.textBaseline = 'middle';
+        //     ctx.textAlign = 'center';
+        //
+        //
+        //     let delta = Math.max(8,Math.round(r/10)); //для размера шрифта и отсечек
+        //     ctx.font = 'bold '+delta+'pt sans-serif';
+        //     let u=Math.PI/2;
+        //     let r1=r-delta;
+        //     for (let i=1; i<=12; i++) {
+        //         ctx.beginPath();
+        //         let x1 = x+Math.round(r1*Math.cos(u)), //так можно узнать позиции делений циферблата
+        //             y1 = y-Math.round(r1*Math.sin(u)),
+        //             x2 = x+Math.round(r*Math.cos(u)),
+        //             y2 = y-Math.round(r*Math.sin(u));
+        //         ctx.strokeStyle = 'rgb(99,99,99)';
+        //         ctx.moveTo(x1,y1);
+        //         //ctx.lineTo(x2,y2);
+        //         u+=Math.PI/6;
+        //         ctx.stroke();
+        //         ctx.closePath();
+        //         ctx.beginPath();
+        //         ctx.fillStyle = 'rgb(33,33,33)';
+        //         ctx.fillText (''+(13-i),x1,y1); //а так вывести цифры по часовому кругу
+        //         ctx.fill();
+        //         ctx.closePath();
+        //     }
+        //     ctx.restore();
+        //     //нарисовать стрелки:
+        //     clockArms[1] += clockArms[2] / 60;
+        //     clockArms[0] += clockArms[1] / 60;
+        //     drawClockArm(ctx, x, y, clockArms[0] * 30, 2*r/2.5 - 20, 10, 'navy');
+        //     drawClockArm(ctx, x, y, clockArms[1] * 6,  2*r/2.2 - 12, 6, 'darkgreen');
+        //     drawClockArm(ctx, x, y, clockArms[2] * 6,  2*r/2.0 - 12,  3, 'darkred');
+        // }
+        // function drawClockArm(ctx, x,y, degrees, len, lineWidth, style) {
+        //     ctx.save();
+        //     ctx.lineWidth = lineWidth;
+        //     ctx.lineCap = 'round';
+        //     ctx.translate(x, y);
+        //     ctx.rotate((degrees - 90) * Math.PI / 180);
+        //     ctx.strokeStyle = style;
+        //     ctx.beginPath();
+        //     ctx.moveTo(-len / 10, 0);
+        //     ctx.lineTo(len, 0);
+        //     ctx.stroke();
+        //     ctx.restore();
+        // }
     </script>
 
     <script>
@@ -997,10 +1070,10 @@
                 window.dateUpdate = window.setTimeout(() => {
                     jewishDate.innerText = '<?php echo $tomorrowJewishDayCT . " " . $heMonth[$tomorrowJewishMonthCTName] . " " . $tomorrowJewishYearCT; ?>';
                     <?php
-                    if($omer+1<50){
-                        $tomorrowOmer = $omer+1;
-                        print "omer.innerText = 'Сегодня $tomorrowOmer день омера';";
-                    }
+//                    if($omer+1<50){
+//                        $tomorrowOmer = $omer+1;
+//                        print "omer.innerText = 'Сегодня $tomorrowOmer день омера';";
+//                    }
                     ?>
 
                 }, diff)
@@ -1026,31 +1099,31 @@
     </script>
     <!-- разделили на две части, чтобы часы в любом случае работали -->
     <script>
-        function initClock() {
-            window.setInterval(updateClock, 333); //интервал обновления - треть секунды
-            prepareTomorrow();
-            // ставим обработчик на рош ходеш
-            <?php
-            if($jewishDayCT==29 || $jewishDayCT==30){
-                echo "addYaaleVeYavo();";
-            }
-            if($jewishDayCT==1 || $jewishDayCT==30){
-                echo "removeYaaleVeYavo();";
-            }
-            ?>
-        }
-        onload = initClock;
+        //function initClock() {
+        //    window.setInterval(updateClock, 333); //интервал обновления - треть секунды
+        //    prepareTomorrow();
+        //    // ставим обработчик на рош ходеш
+        //    <?php
+        //    if($jewishDayCT==29 || $jewishDayCT==30){
+        //        echo "addYaaleVeYavo();";
+        //    }
+        //    if($jewishDayCT==1 || $jewishDayCT==30){
+        //        echo "removeYaaleVeYavo();";
+        //    }
+        //    ?>
+        //}
+        //onload = initClock;
     </script>
     <script>
         // Подгоняем размер шрифта айом йом
-        document.addEventListener("DOMContentLoaded", ()=>{
-            let advleft = document.getElementById('adverbs_left');
-            while(advleft.offsetHeight>550){
-                let style = window.getComputedStyle(advleft, null).getPropertyValue('font-size');
-                let fontSize = parseFloat(style);
-                advleft.style.fontSize = (fontSize - 1) + 'px';
-            }
-        });
+        // document.addEventListener("DOMContentLoaded", ()=>{
+        //     let advleft = document.getElementById('adverbs_left');
+        //     while(advleft.offsetHeight>550){
+        //         let style = window.getComputedStyle(advleft, null).getPropertyValue('font-size');
+        //         let fontSize = parseFloat(style);
+        //         advleft.style.fontSize = (fontSize - 1) + 'px';
+        //     }
+        // });
 
     </script>
     <?php
@@ -1083,6 +1156,7 @@
         print "<!--";
         print_r($timers);
         print "-->";
+//        print "-->";
 
         foreach ($timers as $key => $value){
             if($value!==false){

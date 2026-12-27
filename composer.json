@@ -1,9 +1,6 @@
 {
   "require": {
-    "zachweix/php-zmanim": "^1.2",
-    "ext-dom": "*",
-    "ext-curl": "*",
-    "ext-libxml": "*",
-    "ext-calendar": "*"
+    "zachweix/php-zmanim": "*",
+    "edwardbrosens/bcmath": "*"
   }
 }

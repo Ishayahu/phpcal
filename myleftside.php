@@ -70,7 +70,8 @@
                         <?php echo $complexZmanimCalendar->tzaisBaalHatanya->format("H:i") ?>
                     </div>
                 </div>
-
+                <div class="between-row-spacer">
+                </div>
         <!-- Следующие блоки зависят от наличия праздника -->
         <?php
             if($erevYomTov){

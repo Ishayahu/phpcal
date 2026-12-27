@@ -179,9 +179,9 @@ function GetDegreesBelowHorizonAdd($uMonth, $uDay, $uYear,
   $returnTimes = suntime($uDay, $uMonth, $uYear,
 	      90, 50, 
 	      floor(abs($iLongitude / 100)), 
-		floor(abs($iLongitude % 100)), ($iLongitude < 0) ? 0 : 1,
+		floor(abs((int)$iLongitude % 100)), ($iLongitude < 0) ? 0 : 1,
 	      floor(abs($iLatitude / 100)), 
-		floor(abs($iLatitude % 100)), ($iLatitude < 0) ? 1 : 0,
+		floor(abs((int)$iLatitude % 100)), ($iLatitude < 0) ? 1 : 0,
 	      $iTimeZone, $elevation);
   if ($returnTimes != "")
   {              
@@ -197,9 +197,9 @@ function GetDegreesBelowHorizonAdd($uMonth, $uDay, $uYear,
     $returnTimes = suntime($uDay, $uMonth, $uYear,
 		$deghour, $degmin, 
 		floor(abs($iLongitude / 100)), 
-		  floor(abs($iLongitude % 100)), ($iLongitude < 0) ? 0 : 1,
+		  floor(abs((int)$iLongitude % 100)), ($iLongitude < 0) ? 0 : 1,
 		floor(abs($iLatitude / 100)), 
-		  floor(abs($iLatitude % 100)), ($iLatitude < 0) ? 1 : 0,
+		  floor(abs((int)$iLatitude % 100)), ($iLatitude < 0) ? 1 : 0,
 		$iTimeZone, $elevation);
     if ($returnTimes != "")
     {              
@@ -262,9 +262,9 @@ function GetSunset($uMonth, $uDay, $uYear,
   $returnTimes = suntime($uDay, $uMonth, $uYear,
 	      90, 50, 
 	      floor(abs($iLongitude / 100)), 
-		floor(abs($iLongitude % 100)), ($iLongitude < 0) ? 0 : 1,
+		floor(abs((int)$iLongitude % 100)), ($iLongitude < 0) ? 0 : 1,
 	      floor(abs($iLatitude / 100)), 
-		floor(abs($iLatitude % 100)), ($iLatitude < 0) ? 1 : 0,
+		floor(abs((int)$iLatitude % 100)), ($iLatitude < 0) ? 1 : 0,
 	      $iTimeZone, $elevation);
   if ($returnTimes != "")
   {              
