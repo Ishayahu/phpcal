@@ -81,6 +81,8 @@ function getSpecialInsertions(array $date, int $weekday, bool $evening): array
     }
     $jd = jewishtojd($date['month'], $day, $date['year']);
     $hanukkahStart = jewishtojd(3, 25, $date['year']);
+    // In leap years the month names are AdarI and AdarII, not Adar.
+    // Purim Katan in AdarI does not require Al Hanissim.
     if (($jd >= $hanukkahStart && $jd < $hanukkahStart + 8) ||
         (($month === 'Adar' || $month === 'AdarII') && $day === 14)) {
         $result[] = 'alHanissim';
@@ -107,6 +109,10 @@ function getSpecialInsertions(array $date, int $weekday, bool $evening): array
  *   D -->|Yes| E[ Add Ata Chonantanu ]
  *   D -->|No| F[ Return both blocks ]
  *   E --> F
+ *   C --> G{ Shabbat into Yom Tov? }
+ *   G -->|Yes| H[ Add Vatodienu ]
+ *   H --> F
+ *   G -->|No| F
  *   B --> F
  * ```
  */
@@ -130,6 +136,10 @@ function getLiturgicalInsertions(array $calendar): array
     if (($weekday === 6 || $holidays['isYomTov']) &&
         $nextWeekday !== 6 && !$nextHolidays['isYomTov']) {
         $evening[] = 'ataChonantanu';
+    }
+    // When Shabbat ends and Yom Tov begins, the festive Amidah uses Vatodienu.
+    if ($weekday === 6 && $nextHolidays['isYomTov']) {
+        $evening[] = 'vatodienu';
     }
     return ['daytime' => $daytime, 'evening' => $evening];
 }
