@@ -28,6 +28,8 @@ jobs:
         run: php tests/test_holidays.php
       - name: Test zmanim calculations and rounding
         run: php tests/test_zmanim.php
+      - name: Test holy-day transitions
+        run: php tests/test_transitions.php
       - name: Run HTTP integration tests
         run: |
           php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
