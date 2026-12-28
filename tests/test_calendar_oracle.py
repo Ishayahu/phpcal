@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 import subprocess
-from pyluach import dates, hebrewcal
+from pyluach import dates, hebrewcal, parshios
 
 ONE = dt.timedelta(days=1)
 def heb(d):
@@ -36,7 +36,9 @@ def expected(d):
             break
     sat=d+((5-d.weekday())%7)*ONE
     end=(d if not holy(tomorrow) else None) if holy(d) else (None if any(yt(d+i*ONE) for i in range((sat-d).days+2)) else sat)
-    return dict(jewish=(h.year,names[h.month],h.day),flags=flags,mevarchim=mev(d),candle=candle,end=end.isoformat() if end else None)
+    names_ru = "Брейшит|Ноах|Лех Леха|Ваера|Хаей Сара|Толдот|Ваецэ|Ваишлах|Ваешев|Микец|Ваигаш|Ваехи|Шмот|Ваэра|Бо|Бешалах|Итро|Мишпатим|Трума|Тецавэ|Ки тиса|Ваякhель|Пкудей|Ваикра|Цав|Шмини|Тазрия|Мецора|Ахарей мот|Кдошим|Эмор|Беhар|Бехукатай|Бамидбар|Насо|Беhаалотха|Шлах леха|Корах|Хукат|Балак|Пинхас|Матот|Масаей|Дварим|Ваэтханан|Экев|Ръэ|Шофтим|Ки-тецэ|Ки-таво|Нецавим|Ваелех|hаазину".split("|")
+    portions = [names_ru[i] for i in (parshios.getparsha(heb(sat), israel=False) or []) if i < 53]
+    return dict(parsha=portions,jewish=(h.year,names[h.month],h.day),flags=flags,mevarchim=mev(d),candle=candle,end=end.isoformat() if end else None)
 rows=subprocess.check_output(['php','tests/export_calendar.php'],text=True).splitlines()
 assert len(rows)==1461
 errors=[]
