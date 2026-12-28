@@ -1,0 +1,20 @@
+name: Compare Maariv algorithms
+on:
+  push:
+    branches: [test/maariv-comparison]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: calendar, bcmath, mbstring
+          tools: composer:v2
+          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
+      - run: composer install --no-interaction --prefer-dist
+      - run: php tests/compare_maariv.php
