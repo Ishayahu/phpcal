@@ -18,3 +18,5 @@ jobs:
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
       - run: composer install --no-interaction --prefer-dist
       - run: php tests/compare_maariv.php
+
+      - run: php tests/compare_mincha.php
