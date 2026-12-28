@@ -69,6 +69,27 @@ function isShabbatMevarchim(DateTimeImmutable $date): bool
     return false;
 }
 
+// A festival reading replaces the ordinary weekly portion in the website header.
+function getShabbatReadingTitle(array $date): string
+{
+    $day = $date['day'];
+    $month = $date['monthName'];
+    if ($month === 'Tishri') {
+        if ($day === 1 || $day === 2) return 'Рош а-Шана';
+        if ($day === 10) return 'Йом Кипур';
+        if ($day === 15 || $day === 16) return 'Суккот';
+        if ($day >= 17 && $day <= 21) return 'Холь а-моэд Суккот';
+        if ($day === 22) return 'Шмини Ацерет';
+        if ($day === 23) return 'Симхат Тора';
+    }
+    if ($month === 'Nisan') {
+        if ($day === 15 || $day === 16 || $day === 21 || $day === 22) return 'Песах';
+        if ($day >= 17 && $day <= 20) return 'Холь а-моэд Песах';
+    }
+    if ($month === 'Sivan' && ($day === 6 || $day === 7)) return 'Шавуот';
+    return getTorahSections($date['month'], $day, $date['year']);
+}
+
 function getCalendarData(DateTimeImmutable $date): array
 {
     $weekday = (int) $date->format('w');
@@ -93,7 +114,7 @@ function getCalendarData(DateTimeImmutable $date): array
         'kodeshEndDate' => getKodeshEndDate($date, $shabbatDate),
         'nextJewishDate' => getJewishDate($nextDate),
         'shabbatJewishDate' => $shabbatJewishDate,
-        'torahSections' => getTorahSections($shabbatJewishDate['month'], $shabbatJewishDate['day'], $shabbatJewishDate['year']),
+        'torahSections' => getShabbatReadingTitle($shabbatJewishDate),
     ];
 }
 

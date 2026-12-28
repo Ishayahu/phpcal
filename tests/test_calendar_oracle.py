@@ -38,7 +38,16 @@ def expected(d):
     end=(d if not holy(tomorrow) else None) if holy(d) else (None if any(yt(d+i*ONE) for i in range((sat-d).days+2)) else sat)
     names_ru = "Брейшит|Ноах|Лех Леха|Ваера|Хаей Сара|Толдот|Ваецэ|Ваишлах|Ваешев|Микец|Ваигаш|Ваехи|Шмот|Ваэра|Бо|Бешалах|Итро|Мишпатим|Трума|Тецавэ|Ки тиса|Ваякhель|Пкудей|Ваикра|Цав|Шмини|Тазрия|Мецора|Ахарей мот|Кдошим|Эмор|Беhар|Бехукатай|Бамидбар|Насо|Беhаалотха|Шлах леха|Корах|Хукат|Балак|Пинхас|Матот|Масаей|Дварим|Ваэтханан|Экев|Ръэ|Шофтим|Ки-тецэ|Ки-таво|Нецавим|Ваелех|hаазину".split("|")
     portions = [names_ru[i] for i in (parshios.getparsha(heb(sat), israel=False) or []) if i < 53]
-    return dict(parsha=portions,jewish=(h.year,names[h.month],h.day),flags=flags,mevarchim=mev(d),candle=candle,end=end.isoformat() if end else None)
+    sh = heb(sat)
+    festival = None
+    if sh.month == 7:
+        festival = {1:'Рош а-Шана',2:'Рош а-Шана',10:'Йом Кипур',15:'Суккот',16:'Суккот',22:'Шмини Ацерет',23:'Симхат Тора'}.get(sh.day)
+        if 17 <= sh.day <= 21: festival = 'Холь а-моэд Суккот'
+    if sh.month == 1:
+        if sh.day in (15,16,21,22): festival = 'Песах'
+        if 17 <= sh.day <= 20: festival = 'Холь а-моэд Песах'
+    if sh.month == 3 and sh.day in (6,7): festival = 'Шавуот'
+    return dict(festival=festival,parsha=portions,jewish=(h.year,names[h.month],h.day),flags=flags,mevarchim=mev(d),candle=candle,end=end.isoformat() if end else None)
 rows=subprocess.check_output(['php','tests/export_calendar.php'],text=True).splitlines()
 assert len(rows)==1461
 errors=[]
@@ -48,7 +57,12 @@ for i,line in enumerate(rows):
     assert r.pop('date')==d.isoformat()
     j=r['jewish']
     r['jewish']=(j['year'],j['monthName'],j['day'])
-    for key,value in expected(d).items():
+    exp=expected(d)
+    title=r.pop('readingTitle')
+    festival=exp.pop('festival')
+    if festival is not None and title != festival:
+        errors.append(f'{d} festival title: PHP={title} Python={festival}')
+    for key,value in exp.items():
         if r[key]!=value:
             errors.append(f'{d} {key}: PHP={r[key]} Python={value}')
 print('\n'.join(errors))
