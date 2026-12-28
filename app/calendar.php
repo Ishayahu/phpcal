@@ -224,6 +224,7 @@ function getCalendarData(DateTimeImmutable $date): array
         'nextJewishDate' => getJewishDate($nextDate),
         'shabbatJewishDate' => $shabbatJewishDate,
         'torahSections' => getShabbatReadingTitle($shabbatJewishDate),
+        'pirkeiAvot' => getPirkeiAvotChapters($date),
     ];
 }
 
@@ -515,4 +516,65 @@ function getKodeshEndDate(
     }
 
     return $shabbatDate;
+}
+
+/**
+ * Build the diaspora summer reading schedule, with four cycles.
+ * The chosen custom omits Shavuot and Shabbat on 8 or 9 Av.
+ * ```mermaid
+ * flowchart TD
+ * A[Selected date] --> B{Shabbat in season?}
+ * B -- No --> C[Return empty array]
+ * B -- Yes --> D[Collect eligible Shabbat dates]
+ * D --> E[Assign first three cycles]
+ * E --> F[Combine final cycle pairs as needed]
+ * F --> G[Return chapters for selected date]
+ * ```
+ */
+function getPirkeiAvotChapters(DateTimeImmutable $date): array
+{
+    if ($date->format('w') !== '6') {
+        return [];
+    }
+    $year = getJewishDate($date)['year'];
+    $start = jewishtojd(8, 23, $year);
+    $end = jewishtojd(1, 1, $year + 1);
+    $selected = gregoriantojd((int) $date->format('n'), (int) $date->format('j'), (int) $date->format('Y'));
+    if ($selected < $start || $selected >= $end) {
+        return [];
+    }
+
+    $shabbatot = [];
+    for ($jd = $start; $jd < $end; $jd++) {
+        if (jddayofweek($jd) !== 6) {
+            continue;
+        }
+        [$month, $day] = array_map('intval', explode('/', jdtojewish($jd)));
+        if ($month === 10 && ($day === 6 || $day === 7)) {
+            continue;
+        }
+        if ($month === 12 && ($day === 8 || $day === 9)) {
+            continue;
+        }
+        $shabbatot[] = $jd;
+    }
+    $index = array_search($selected, $shabbatot, true);
+    if ($index === false) {
+        return [];
+    }
+    if ($index < 18) {
+        return [$index % 6 + 1];
+    }
+
+    // Preserve the first three cycles; combine adjacent pairs from the
+    // end of the fourth cycle to finish before Rosh Hashanah.
+    $remaining = count($shabbatot) - 18;
+    $pairs = max(0, 6 - $remaining);
+    $singles = 6 - 2 * $pairs;
+    $position = $index - 18;
+    if ($position < $singles) {
+        return [$position + 1];
+    }
+    $first = $singles + 2 * ($position - $singles) + 1;
+    return [$first, $first + 1];
 }
