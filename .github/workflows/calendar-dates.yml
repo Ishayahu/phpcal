@@ -22,6 +22,8 @@ jobs:
           # JIT is unnecessary for HTTP tests and conflicts with runner extensions.
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
       - run: composer install --no-interaction --prefer-dist
+      - name: Test holiday phase rules
+        run: php tests/test_holidays.php
       - name: Run HTTP integration tests
         run: |
           php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
