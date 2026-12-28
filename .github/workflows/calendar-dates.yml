@@ -32,7 +32,9 @@ jobs:
         with:
           node-version: '22'
       - name: Install Hebcal learning oracle
-        run: npm install --no-save --package-lock=false @hebcal/learning
+        run: |
+          npm install --no-save --package-lock=false @hebcal/learning
+          npm ls @hebcal/learning --depth=0
       - name: Compare Pirkei Avot against Hebcal
         run: node tests/test_pirkei_avot_oracle.mjs
       - name: Test Pirkei Avot cycles
