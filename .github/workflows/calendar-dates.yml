@@ -28,6 +28,13 @@ jobs:
         run: python3 tests/test_calendar_oracle.py
       - name: Compare molad against PyLuach
         run: python3 tests/test_molad.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Hebcal learning oracle
+        run: npm install --no-save --package-lock=false @hebcal/learning
+      - name: Compare Pirkei Avot against Hebcal
+        run: node tests/test_pirkei_avot_oracle.mjs
       - name: Test Pirkei Avot cycles
         run: php tests/test_pirkei_avot.php
       - name: Test Shabbat Mevarchim
