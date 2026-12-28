@@ -83,18 +83,8 @@ jobs:
       - name: Freeze reviewed intermediate baseline and restore strict regression
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('.github/workflows/calendar-baseline.yml')
-          s = p.read_text()
-          start = s.index('          # One-time approved refresh:')
-          end = s.index('      - name: Check PHP diagnostics', start)
-          s = s[:start] + '          diff -ru tests/fixtures/calendar baseline\n' + s[end:]
-          s = s[:s.index('  refresh:\n')]
-          p.write_text(s)
-          PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add tests/fixtures/calendar .github/workflows/calendar-baseline.yml
+          git add tests/fixtures/calendar
           git commit -m "Refresh intermediate festival baseline after reviewed calendar changes"
           git push origin HEAD:feature/calendar-modernization
