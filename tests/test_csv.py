@@ -42,7 +42,8 @@ class ScheduleTests(unittest.TestCase):
             self.assertEqual(self.get_time(block_id, "2028-01-15"), next_year)
             if block_id == "maariv":
                 # Late Maariv eligibility must use the overridden first Maariv.
-                path.write_text("15,1,2027,21:55\n", encoding="utf-8")
+                path.write_text("14,1,2027,21:55\n", encoding="utf-8")
+                self.assertEqual(self.get_time("maarivlast", "2027-01-14"), "--:--")
                 self.assertEqual(self.get_time("maarivlast", date), "--:--")
         finally:
             path.unlink(missing_ok=True)

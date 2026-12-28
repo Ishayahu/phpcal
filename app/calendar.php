@@ -88,6 +88,7 @@ function getCalendarData(DateTimeImmutable $date): array
         'shabbatDate' => $shabbatDate,
         'weekday' => $weekday,
         'shabbatMevarchim' => isShabbatMevarchim($date),
+        'upcomingShabbatMevarchim' => isShabbatMevarchim($shabbatDate),
         'isGregorianLeapYear' => (bool) isLeap((int) $date->format('Y')),
         'jewishDate' => $jewishDate,
         'holidays' => getHolidayFlags($jewishDate, $weekday),

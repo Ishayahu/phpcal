@@ -1,34 +1,4 @@
 <?php
-function readScheduleOverride(
-    string $filename,
-    DateTimeImmutable $date
-): ?array {
-    $handle = @fopen($filename, 'r');
-    if ($handle === false) {
-        return null;
-    }
-    try {
-        while (($row = fgetcsv($handle, null, ',', '"', '')) !== false) {
-            if (count($row) !== 4) {
-                continue;
-            }
-            [$day, $month, $year, $time] = $row;
-            // Match the complete date to prevent annual recurrence.
-            if ($day != $date->format('j') ||
-                $month != $date->format('n') ||
-                $year != $date->format('Y')) {
-                continue;
-            }
-            if (preg_match('/^([01]?\d|2[0-3]):([0-5]\d)$/', trim($time), $matches)) {
-                return [(int) $matches[1], (int) $matches[2]];
-            }
-        }
-        return null;
-    } finally {
-        fclose($handle);
-    }
-}
-
 require_once __DIR__ . '/app/request.php';
 
 // Use Moscow's civil date regardless of the visitor's timezone.
@@ -104,9 +74,7 @@ try {
         $nextDay = (int) $nextDate->format('j');
         $nextMonth = (int) $nextDate->format('n');
         $nextYear = (int) $nextDate->format('Y');
-//        require "molad.php";
-//        $shabesMevorkhim = molad();
-        $shabesMevorkhim = "";
+
 
         $complexZmanimCalendar = getZmanimCalendar($selectedDate);
         echo "<!-- СМ тут: восход, конце Шма Танья/Гра-->\n";
@@ -243,45 +211,14 @@ try {
             echo "<!-- " . $shabatComplexZmanimCalendar->tzais96 . "-->\n";
             echo "<!-- " . $shabatComplexZmanimCalendar->tzaisBaalHatanya . "-->\n";
         }
-        // Функция принимает именно массив: час, минута
-        $sunrise = [$complexZmanimCalendar->sunrise->format("H"), $complexZmanimCalendar->sunrise->format("i")];
-        $sunset = [$complexZmanimCalendar->sunset->format("H"), $complexZmanimCalendar->sunset->format("i")];
-
-
-        // Зимой три маарива, летом - три минхи
-        // TODO надо будет автоматом переходить, пока не ясно когда
-        $leto = true;
-        $leto = false;
-
-        // Если маарив начинается после 17:40 - то нет маарива в 18
-
-        $maarivPossibleTime = GetSunsetDegreesBelowHorizon($selectedMonth, $selectedDay, $selectedYear, 6, $location[0], $location[1], $location[2], $elevation);
-        $h = $complexZmanimCalendar->tzaisBaalHatanya->format("H");
-        $m = $complexZmanimCalendar->tzaisBaalHatanya->format("i");
-
-        if($maarivPossibleTime[0] > $h || ($maarivPossibleTime[0] == $h && $maarivPossibleTime[1] > $m)){
-            $firstMaarivTime = $maarivPossibleTime;
-        }else{
-            $firstMaarivTime = [intval($h), intval($m)];
-        }
-        // Resolve manual overrides before rendering and dependent calculations.
-        // Separate dated files preserve the legacy format used by synagogue screens.
-        $firstMaarivTime = readScheduleOverride(
-            __DIR__ . '/maariv-dated.csv', $selectedDate
-        ) ?? $firstMaarivTime;
-        $minchaKetanaTime = readScheduleOverride(
-            __DIR__ . '/minha-dated.csv', $selectedDate
-        ) ?? SubtractMinutes($sunset, 20);
-        if (($firstMaarivTime[0]==17 && $firstMaarivTime[1]>40)|| $firstMaarivTime[0]>17){
-            $maariv18 = false;
-        }else{
-            $maariv18 = true;
-        }
-        // Шия сказал 2025-11-18
-        $maariv18 = false;
-
-
-
+        require_once __DIR__ . '/app/schedule.php';
+        $zmanim = [
+            'selected' => getDailyZmanim($selectedDate),
+            'friday' => getDailyZmanim($calendar['fridayDate']),
+            'shabbat' => getDailyZmanim($calendar['shabbatDate']),
+        ];
+        $schedule = getPrayerSchedule($calendar, $zmanim);
+        $firstMaarivTime = $schedule['maarivFirst'];
 
         $tishaBeAv = $holidays['tishaBeAv'];
         $tzom = $holidays['tzom'];
@@ -327,225 +264,36 @@ try {
             <div class="row" id="mainBlock">
                 <!-- Левый блок с молитвами-->
                 <div class="col-6 col-xl-3" id='menu' style='text-align: center;'>
-                        <!-- Шахарис 7:30 -->
-                                <div id='shakharit730' class="white">
-                                    <div class="leftside-title">
-<!--                                        <span>Шахарит</span><span>שחרית</span>-->
-                                        <span><?php echo $localNames['Shacharit'] ?></span>
-                                    </div>
-
-                                    <div class="leftside-time" >
-                                    <?php if($selectedWeekday==0){
-                                        echo "8:00";
-                                    }elseif ($selectedWeekday==6){
-                                        echo "--:--";
-                                    }else{
-                                        echo "7:30";
-                                    }?>
-                                    </div>
-                                </div>
-                        <!-- Шахарис 8:30 -->
-                                <div id='shakharit830' class="white">
-                                    <div class="leftside-title">
-                                        <?php
-                                        if ($shabesMevorkhim && $selectedWeekday==6){
-                                            print "<span>Теилим</span><span>תהילים</span>";
-                                        }else{
-                                            print "<span>{$localNames['Shacharit']}</span>";
-                                        }
-                                        ?>
-                                    </div>
-                                    <div class="leftside-time" >
-                                        <?php if($selectedWeekday==0){
-                                            echo "9:00";
-                                        }elseif ($selectedWeekday==6){
-                                            if($shabesMevorkhim){
-                                                echo "8:30";
-                                            }else{
-                                                echo "--:--";
-                                            }
-
-                                        }else{
-                                            echo "8:30";
-                                        }?>
-
-                                    </div>
-                                </div>
-                        <!-- Шахарис 9:15 -->
-                                <div id='shakharit915' class="white">
-                                    <div class="leftside-title">
-                                        <span><?php echo $localNames['Shacharit'] ?></span>
-                                    </div>
-                                    <div class="leftside-time" >
-                                        <?php if($selectedWeekday==0){
-                                            echo "--:--";
-                                        }elseif ($selectedWeekday==6){
-                                            echo "--:--";
-                                        }else{
-                                            echo "9:15";
-                                        }?>
-
-                                    </div>
-                                </div>
-                        <!-- Шахарис 10 -->
-                                <div id='shakharit1000' class="white">
-                                    <div class="leftside-title">
-                                        <span><?php echo $localNames['Shacharit'] ?></span>
-                                    </div>
-                                    <div class="leftside-time">10:00</div>
-                                </div>
-                        <!-- Шахарис 11 -->
-                                <div id='shakharit1100' class="white">
-                                    <div class="leftside-title">
-                                        <span><?php echo $localNames['Shacharit'] ?></span>
-                                    </div>
-                                    <div class="leftside-time">
-                                        <?php
-                                            if ($selectedWeekday==6){
-                                                echo "--:--";
-                                            }else{
-                                                echo "11:00";
-                                            }
-                                        ?>
-                                    </div>
-                                </div>
-                        <!-- Минха ранняя -->
-                                <div id='minkhagdola' class="white">
-                                    <div class="leftside-title">
-                                        <span><?php echo $localNames['Mincha Gdola'] ?></span>
-                                    </div>
-                                    <div class="leftside-time">
-                                        <?php
-                                            if ($sunrise != "" && $sunset != "") {
-                                                $minchaPossibleTime = GetProportionalHours(6.5, $sunrise, $sunset);
-                                                $h = $complexZmanimCalendar->minchaGedolaBaalHatanya->format("H");
-                                                $m = $complexZmanimCalendar->minchaGedolaBaalHatanya->format("i");
-                                                if($minchaPossibleTime[0] > $h || ($minchaPossibleTime[0] == $h && $minchaPossibleTime[1] > $m)){
-                                                    $myTime = $minchaPossibleTime;
-                                                }else{
-                                                    $myTime = [intval($h), intval($m)];
-                                                }
-                                                echo FormatTime($myTime);
-                                                $timers['minkhagdola'] =  computeDiff2($myTime[0],$myTime[1]);
-                                            } else {
-                                                echo "---";
-                                                $timers['minkhagdola'] =  computeDiff2(0);
-                                            }
-                                        ?>
-                                    </div>
-                                </div>
-<!--                        --><?php
-                        if ($leto){
-                            $timers['minkha1800'] =  computeDiff2(18,0);
-                            echo "
-                        <!-- Минха 3 -->
-                                <div id='minkha1800' class=\"white\">
-                                    <div class=\"leftside-title\">
-                                        <span>";
-                            echo $localNames['Mincha'];
-                            echo "</span>
-                                    </div>
-                                    <div class=\"leftside-time\">18:00</div>
-                                </div>
-                            ";
-                        }
-                        ?>
-
-                        <!-- Минха 2 -->
-                                <div id='minkhaktana' class="white">
-                                    <div class="leftside-title">
-                                        <span><?php echo $localNames['Mincha before sunset'] ?></span>
-                                    </div>
-                                    <div class="leftside-time">
-                                        <?php
-                                            echo FormatTime($minchaKetanaTime);
-                                            $timers['minkhaktana'] = computeDiff2(
-                                                $minchaKetanaTime[0], $minchaKetanaTime[1]
-                                            );
-                                        ?>
-                                    </div>
-                                </div>
-                        <!-- Маарив -->
-                                <div id='maariv' class="white">
-                                    <div class="leftside-title">
-                                        <span><?php echo $localNames['Maariv at nightfall'] ?></span>
-                                    </div>
-                                    <div class="leftside-time">
-                                        <?php
-                                            echo FormatTime($firstMaarivTime);
-                                            $timers['maariv'] = computeDiff2(
-                                                $firstMaarivTime[0], $firstMaarivTime[1]
-                                            );
-                                        ?>
-                                    </div>
-                                </div>
                         <?php
-                        if ($maariv18){
-                            $timers['maariv1800'] =  computeDiff2(18,0);
-                            echo "
-                        <!-- Маарив 18 -->
-                                <div id='maariv1800' class=\"white\">
-                                    <div class=\"leftside-title\">
-                                        <span>{$localNames['Maariv']}</span>
-                                    </div>
-                                    <div class=\"leftside-time\">18:00</div>
-                                </div>
-                            ";
-                        }
+                    // Preserve classic card IDs and placeholders while both designs share the schedule.
+                    $prayerCards = [
+                        ['shakharit730', $localNames['Shacharit'], $schedule['shacharit1']],
+                        ['shakharit830', $localNames['Shacharit'], $schedule['tehillim'] ?? $schedule['shacharit2']],
+                        ['shakharit915', $localNames['Shacharit'], $schedule['shacharit3']],
+                        ['shakharit1000', $localNames['Shacharit'], $schedule['shacharit4']],
+                        ['shakharit1100', $localNames['Shacharit'], $schedule['shacharit5']],
+                        ['minkhagdola', $localNames['Mincha Gdola'], $schedule['minchaGedola']],
+                        ['minkhaktana', $localNames['Mincha before sunset'], $schedule['minchaKetana']],
+                        ['maariv', $localNames['Maariv at nightfall'], $schedule['maarivFirst']],
+                        ['maarivlast', $localNames['Maariv'], $schedule['maarivLast']],
+                    ];
+                    foreach ($prayerCards as [$id, $label, $time]) {
+                        $timers[$id] = $time === null ? 0 : computeDiff2($time[0], $time[1]);
                         ?>
+                        <div id='<?php echo $id; ?>' class="white">
+                            <div class="leftside-title"><?php if ($id === 'shakharit830' && $schedule['tehillim'] !== null) { ?><span>Теилим</span><span>תהילים</span><?php } else { ?><span><?php echo $label; ?></span><?php } ?></div>
+                            <div class="leftside-time"><?php echo $time === null ? '--:--' : FormatTime($time); ?></div>
+                        </div>
                         <?php
-                        if (false){
-                            if($firstMaarivTime[0]>=20 || ($firstMaarivTime[0]==19 && $firstMaarivTime[1]>=51)){
-                                print '<div class="leftside-time">--:--</div>';
-                                $timers['maariv2000'] =  0;
-                            }else {
-                                $timers['maariv2000'] = computeDiff2(20, 0);
-                                echo "
-                            <!-- Маарив 20 -->
-                                    <div id='maariv2000' class=\"white\">
-                                        <div class=\"leftside-title\">
-                                            <span>{$localNames['Maariv']}</span>
-                                        </div>
-                                        <div class=\"leftside-time\">20:00</div>
-                                    </div>
-                                ";
-                            }
-                        }
-                        ?>
-
-
-                        <!-- Маарив 22 -->
-                                <div id='maarivlast' class="white">
-                                    <div class="leftside-title">
-                                        <span><?php echo $localNames['Maariv'] ?></span>
-                                    </div>
-                                    <?php
-                                        if($firstMaarivTime[0]>=22 || ($firstMaarivTime[0]==21 && $firstMaarivTime[1]>=51)){
-                                            print '<div class="leftside-time">--:--</div>';
-                                            $timers['maarivlast'] =  0;
-                                        }else{
-                                            print '<div class="leftside-time">22:00</div>';
-                                            $timers['maarivlast'] =  computeDiff2(22,0);
-                                        }
-                                    ?>
-                                </div>
-                        <!-- Маарив 23 -->
-<!--                                <div id='maariv2300' class="white">-->
-<!--                                    <div class="leftside-title">-->
-<!--                                        <span>--><?php //echo $localNames['Maariv'] ?><!--</span>-->
-<!--                                    </div>-->
-<!--                                    --><?php
-//                                        print '<div class="leftside-time">23:00</div>';
-//                                        $timers['maariv2300'] =  computeDiff2(23,0);
-//                                    ?>
-<!--                                </div>-->
+                    }
+                    ?>
                 </div>
 
                 <!-- Правый блок со временем -->
                 <div class="col-6 col-xl-3" id='sidebar'>
                     <?php
                     if ($location != "") {
-                        include "myleftside.php";
+                        include __DIR__ . "/templates/classic-sidebar.php";
                     }
                     ?>
                 </div>
@@ -797,23 +545,6 @@ try {
     </script>
     <?php
 
-        if($selectedWeekday==0){
-            $timers['shakharit730'] =  computeDiff2(8,0);
-            $timers['shakharit830'] =  computeDiff2(9,0);
-            $timers['shakharit915'] = 0;
-            $timers['shakharit1100'] =  computeDiff2(11,0);
-        }elseif ($selectedWeekday==6){
-            $timers['shakharit730'] = 0;
-            $timers['shakharit830'] = 0;
-            $timers['shakharit915'] = 0;
-            $timers['shakharit1100'] = 0;
-        }else{
-            $timers['shakharit730'] =  computeDiff2(7,30);
-            $timers['shakharit830'] =  computeDiff2(8,30);
-            $timers['shakharit915'] =  computeDiff2(9,15);
-            $timers['shakharit1100'] =  computeDiff2(11,0);
-        }
-        $timers['shakharit1000'] =  computeDiff2(10,00);
         if($complexZmanimCalendar->alosHashachar){
             $timers['alot'] =  computeDiff($complexZmanimCalendar->alosHashachar);
         }
