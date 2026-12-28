@@ -109,6 +109,73 @@ function isShabbatMevarchim(DateTimeImmutable $date): bool
     return false;
 }
 
+
+/**
+ * Molad Tohu and the mean lunar month are expressed in integer chalakim.
+ * ```mermaid
+ * flowchart TD
+ * A[Year and month] --> B[Count complete cycles and remaining months]
+ * B --> C[Add elapsed lunar months to Molad Tohu]
+ * C --> D[Convert to civil clock and weekday]
+ * ```
+ */
+function calculateMolad(int $year, int $month): array
+{
+    $cycles = intdiv($year - 1, 19);
+    $months = $cycles * 235;
+    for ($y = $cycles * 19 + 1; $y < $year; $y++) {
+        $months += isJewishLeapYear($y) ? 13 : 12;
+    }
+    // PHP skips month 6 (Adar I) in ordinary years.
+    for ($m = 1; $m < $month; $m++) {
+        if ($m === 6 && !isJewishLeapYear($year)) {
+            continue;
+        }
+        $months++;
+    }
+    $partsPerHour = 1080;
+    $partsPerDay = 24 * $partsPerHour;
+    $lunarMonth = 29 * $partsPerDay + 12 * $partsPerHour + 793;
+    $moladTohu = 2 * $partsPerDay + 5 * $partsPerHour + 204;
+    // Traditional hours start at 18:00; announcements use civil hours.
+    $totalParts = $moladTohu + $months * $lunarMonth - 6 * $partsPerHour;
+    $weekday = intdiv($totalParts, $partsPerDay) % 7;
+    $remainingParts = $totalParts % $partsPerDay;
+    return [
+        'weekday' => $weekday === 0 ? 7 : $weekday,
+        'hour' => intdiv($remainingParts, 1080),
+        'minutes' => intdiv($remainingParts % 1080, 18),
+        'parts' => $remainingParts % 18,
+    ];
+}
+
+/**
+ * Called only for Shabbat Mevarchim, including before Tishri.
+ * Search through eight days because Rosh Chodesh may start on day 30.
+ * ```mermaid
+ * flowchart TD
+ * A[Shabbat Mevarchim] --> B[Find next day one within eight days]
+ * B --> C{Found?}
+ * C -- Yes --> D[Calculate molad of new month]
+ * C -- No --> E[Return null]
+ * ```
+ */
+function getShabbatMolad(DateTimeImmutable $date): ?array
+{
+    for ($i = 1; $i <= 8; $i++) {
+        $jewishDate = getJewishDate($date->modify("+$i days"));
+        if ($jewishDate['day'] === 1) {
+            return [
+                'year' => $jewishDate['year'],
+                'month' => $jewishDate['month'],
+                'monthName' => $jewishDate['monthName'],
+                ...calculateMolad($jewishDate['year'], $jewishDate['month']),
+            ];
+        }
+    }
+    return null;
+}
+
 // A festival reading replaces the ordinary weekly portion in the website header.
 function getShabbatReadingTitle(array $date): string
 {
@@ -139,13 +206,15 @@ function getCalendarData(DateTimeImmutable $date): array
     $shabbatDate = $date->modify(sprintf('%+d days', 6 - $weekday));
     $shabbatJewishDate = getJewishDate($shabbatDate);
     $jewishDate = getJewishDate($date);
+    $shabbatMevarchim = isShabbatMevarchim($date);
     return [
         'selectedDate' => $date,
         'nextDate' => $nextDate,
         'fridayDate' => $fridayDate,
         'shabbatDate' => $shabbatDate,
         'weekday' => $weekday,
-        'shabbatMevarchim' => isShabbatMevarchim($date),
+        'shabbatMevarchim' => $shabbatMevarchim,
+        'molad' => $shabbatMevarchim ? getShabbatMolad($date) : null,
         'upcomingShabbatMevarchim' => isShabbatMevarchim($shabbatDate),
         'isGregorianLeapYear' => (bool) isLeap((int) $date->format('Y')),
         'jewishDate' => $jewishDate,
