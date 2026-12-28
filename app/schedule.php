@@ -55,6 +55,15 @@ function getPrayerSchedule(array $calendar, array $zmanim): array
             $shacharit4 = [10, 30];
         }
     }
+    // Yom Tov has one morning minyan, even when it coincides with Shabbat.
+    if ($calendar['holidays']['isYomTov']) {
+        $shacharit1 = null;
+        $shacharit2 = null;
+        $shacharit3 = null;
+        $shacharit4 = [10, 0];
+        $shacharit5 = null;
+        $tehillim = null;
+    }
     // Round up so services never start before Baal Hatanya's calculated time.
     $minchaGedola = roundTimeUp($zmanim['selected']['minchaGedolaBaalHatanya']);
     $minchaKetana = readScheduleOverride(__DIR__ . '/../minha-dated.csv', $date);
@@ -64,10 +73,15 @@ function getPrayerSchedule(array $calendar, array $zmanim): array
     $maarivFirst = readScheduleOverride(__DIR__ . '/../maariv-dated.csv', $date);
     if ($maarivFirst === null) {
         $maarivFirst = roundTimeUp($zmanim['selected']['tzaisBaalHatanya']);
+        // Holy-day Maariv uses the same nightfall as the end of holiness,
+        // even if another holy day follows. Explicit CSV times take priority.
+        if ($weekday == 6 || $calendar['holidays']['isYomTov']) {
+            $maarivFirst = roundTimeUp($zmanim['selected']['tzais']);
+        }
     }
-    // Preserve the ten-minute separation and omit late Maariv on Friday and Saturday.
+    // Preserve the ten-minute separation and omit late Maariv on Friday, Shabbat and Yom Tov.
     $maarivLast = [22, 0];
-    if ($weekday == 5 || $weekday == 6) {
+    if ($weekday == 5 || $weekday == 6 || $calendar['holidays']['isYomTov']) {
         $maarivLast = null;
     }
     if ($maarivFirst[0] >= 22 || ($maarivFirst[0] == 21 && $maarivFirst[1] >= 51)) {
