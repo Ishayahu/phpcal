@@ -28,6 +28,8 @@ jobs:
         run: python3 tests/test_calendar_oracle.py
       - name: Compare molad against PyLuach
         run: python3 tests/test_molad.py
+      - name: Test Pirkei Avot cycles
+        run: php tests/test_pirkei_avot.php
       - name: Test Shabbat Mevarchim
         run: php tests/test_calendar.php
       - name: Test holiday phase rules
