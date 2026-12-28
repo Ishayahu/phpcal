@@ -71,4 +71,29 @@ $b = blocks('2026-04-02');
 check(in_array('ataChonantanu',$b['evening'],true),false,'first Pesach day');
 $b = blocks('2026-04-03');
 check(in_array('ataChonantanu',$b['evening'],true),false,'Pesach into Shabbat');
+
+// Check every Hanukkah day and both adjacent days in a full Metonic cycle.
+foreach (range(5780,5798) as $year) {
+    $first = new DateTimeImmutable(hebrewCivil(3,25,$year));
+    for ($i = -1; $i <= 8; $i++) {
+        $civil = $first->modify(sprintf('%+d days',$i))->format('Y-m-d');
+        $b = blocks($civil);
+        check(in_array('alHanissim',$b['daytime'],true),$i >= 0 && $i <= 7,"Hanukkah $year offset $i daytime");
+        check(in_array('alHanissim',$b['evening'],true),$i >= -1 && $i <= 6,"Hanukkah $year offset $i evening");
+    }
+}
+// Explicit civil fixtures for postponed fasts and the advanced Fast of Esther.
+foreach ([
+    ['2022-08-06',false,false], ['2022-08-07',true,true],
+    ['2022-07-16',false,false], ['2022-07-17',true,false],
+    ['2024-03-21',true,false], ['2024-03-23',false,false],
+    ['2024-10-05',false,false], ['2024-10-06',true,false],
+] as [$civil,$aneinu,$nachem]) {
+    $b = blocks($civil);
+    check(in_array('aneinuMincha',$b['daytime'],true),$aneinu,"fast $civil");
+    check(in_array('nachemMincha',$b['daytime'],true),$nachem,"Nachem $civil");
+    check(in_array('aneinuMincha',$b['evening'],true),false,"evening Aneinu $civil");
+    check(in_array('nachemMincha',$b['evening'],true),false,"evening Nachem $civil");
+}
+
 echo "$count liturgical checks passed\n";
