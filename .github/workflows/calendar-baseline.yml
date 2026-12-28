@@ -33,18 +33,7 @@ jobs:
           python3 tests/generate_baseline.py repeat
           diff -r baseline repeat
           # References are intentionally read-only; changes require explicit review.
-          # Approved intermediate refresh: only schedule and reading titles may change.
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          for p in sorted(Path('baseline').glob('*.json')):
-              old = json.loads((Path('tests/fixtures/calendar') / p.name).read_text())
-              new = json.loads(p.read_text())
-              assert len(old) == len(new)
-              for a, b in zip(old, new):
-                  assert {k:v for k,v in a.items() if k not in ('prayers','special','parsha')} == {k:v for k,v in b.items() if k not in ('prayers','special','parsha')}, (p.name,a,b)
-              print(p.name, 'changed days:', sum(a != b for a,b in zip(old,new)))
-          PY
+          diff -ru tests/fixtures/calendar baseline
       - name: Check PHP diagnostics
         if: always()
         run: |
@@ -64,25 +53,3 @@ jobs:
           pattern: baseline-*
           path: results
       - run: diff -r results/baseline-8.4 results/baseline-8.5
-  refresh:
-    needs: compare
-    if: github.event_name == 'push' && github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: feature/calendar-modernization
-      - uses: actions/download-artifact@v4
-        with:
-          name: baseline-8.4
-          path: tests/fixtures/calendar
-      - name: Freeze reviewed intermediate baseline and restore strict regression
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add tests/fixtures/calendar
-          git commit -m "Freeze intermediate schedule and festival title baseline after independent calendar validation"
-          git push origin HEAD:feature/calendar-modernization
