@@ -96,4 +96,19 @@ foreach ([
     check(in_array('nachemMincha',$b['evening'],true),false,"evening Nachem $civil");
 }
 
+// Shabbat into Yom Tov, including Shabbat that is itself Yom Tov.
+foreach ([
+    ['2021-03-27',true,false],
+    ['2025-04-12',true,false],
+    ['2026-09-12',true,false],
+    ['2026-01-10',false,true],
+    ['2026-04-02',false,false],
+    ['2026-04-03',false,false],
+    ['2026-04-09',false,true],
+] as [$civil,$vatodienu,$ata]) {
+    $b = blocks($civil);
+    check(in_array('vatodienu',$b['daytime'],true),false,"daytime Vatodienu $civil");
+    check(in_array('vatodienu',$b['evening'],true),$vatodienu,"evening Vatodienu $civil");
+    check(in_array('ataChonantanu',$b['evening'],true),$ata,"evening Ata Chonantanu $civil");
+}
 echo "$count liturgical checks passed\n";
