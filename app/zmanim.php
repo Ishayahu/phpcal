@@ -72,3 +72,59 @@ function roundTimeUp(DateTimeInterface $time): array
 
     return [$hour, $minute];
 }
+
+/**
+ * Calculate lighting time using the rule selected by calendar.php.
+ *
+ * ```mermaid
+ * flowchart TD
+ *     A["Calendar data"] --> B{"Data is null?"}
+ *     B -->|Yes| C["Return null"]
+ *     B -->|No| D["Get daily zmanim for lighting date"]
+ *     D --> E{"afterTzais?"}
+ *     E -->|Yes| F["Round tzais up"]
+ *     E -->|No| G["Round candleLighting down"]
+ *     F --> H["Return date and time"]
+ *     G --> H
+ * ```
+ */
+function getCandleLightingTime(?array $data): ?array
+{
+    if ($data === null) {
+        return null;
+    }
+
+    $zmanim = getDailyZmanim($data['date']);
+    $time = roundTimeDown($zmanim['candleLighting']);
+
+    if ($data['afterTzais']) {
+        $time = roundTimeUp($zmanim['tzais']);
+    }
+
+    return [
+        'date' => $data['date'],
+        'time' => $time
+    ];
+}
+
+/**
+ * Shabbat and Yom Tov use the same end-time calculation.
+ *
+ * ```mermaid
+ * flowchart TD
+ *     A["End date"] --> B{"Date is null?"}
+ *     B -->|Yes| C["Return null"]
+ *     B -->|No| D["Get daily zmanim"]
+ *     D --> E["Return tzais rounded up"]
+ * ```
+ */
+function getKodeshEndTime(?DateTimeImmutable $date): ?array
+{
+    if ($date === null) {
+        return null;
+    }
+
+    $zmanim = getDailyZmanim($date);
+
+    return roundTimeUp($zmanim['tzais']);
+}

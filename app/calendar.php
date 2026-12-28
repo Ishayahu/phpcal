@@ -92,6 +92,8 @@ function getCalendarData(DateTimeImmutable $date): array
         'isGregorianLeapYear' => (bool) isLeap((int) $date->format('Y')),
         'jewishDate' => $jewishDate,
         'holidays' => getHolidayFlags($jewishDate, $weekday),
+        'candleLighting' => getCandleLightingData($date),
+        'kodeshEndDate' => getKodeshEndDate($date, $shabbatDate),
         'nextJewishDate' => getJewishDate($nextDate),
         'shabbatJewishDate' => $shabbatJewishDate,
         'torahSections' => getTorahSections($shabbatJewishDate['month'], $shabbatJewishDate['day'], $shabbatJewishDate['year']),
@@ -258,4 +260,132 @@ function getHolidayFlags(array $jewishDate, int $weekday): array
         'tishaBeAv' => $tishaBeAv,
         'tzom' => $tzom,
     ];
+}
+
+/**
+ * Determine the candle-lighting date and rule.
+ *
+ * ```mermaid
+ * flowchart TD
+ *     A["Selected date"] --> B{"Shabbat or Yom Tov?"}
+ *     B -->|Yes| C["Search selected day only"]
+ *     B -->|No| D["Search from selected day"]
+ *     C --> E{"Tomorrow Shabbat or Yom Tov?"}
+ *     D --> F{"Tomorrow Shabbat or Yom Tov?"}
+ *     F -->|No| G["Advance one day"]
+ *     G --> F
+ *     F -->|Yes| H["Lighting date found"]
+ *     E -->|No| I["Return null"]
+ *     E -->|Yes| H
+ *     H --> J{"Today holy, tomorrow Yom Tov but not Shabbat?"}
+ *     J -->|Yes| K["Return date, afterTzais = true"]
+ *     J -->|No| L["Return date, afterTzais = false"]
+ * ```
+ */
+function getCandleLightingData(DateTimeImmutable $date): ?array
+{
+    $weekday = (int) $date->format('w');
+    $jewishDate = getJewishDate($date);
+    $holidays = getHolidayFlags($jewishDate, $weekday);
+    $todayIsShabbat = $weekday === 6;
+    $todayIsYomTov = $holidays['isYomTov'];
+
+    // Weekdays preview the next lighting; holy days show only their own.
+    // Six days suffice because Friday is always within this range.
+    $daysToSearch = 6;
+    if ($todayIsShabbat || $todayIsYomTov) {
+        $daysToSearch = 0;
+    }
+
+    for ($i = 0; $i <= $daysToSearch; $i++) {
+        $candleDate = $date->modify("+$i days");
+        $nextDate = $candleDate->modify('+1 day');
+        $nextDayIsShabbat = $nextDate->format('w') === '6';
+        $nextDayHolidays = getHolidayFlags(
+            getJewishDate($nextDate),
+            (int) $nextDate->format('w')
+        );
+        $nextDayIsYomTov = $nextDayHolidays['isYomTov'];
+
+        if ($nextDayIsShabbat || $nextDayIsYomTov) {
+            $candleDayIsShabbat = $candleDate->format('w') === '6';
+            $candleDayHolidays = getHolidayFlags(
+                getJewishDate($candleDate),
+                (int) $candleDate->format('w')
+            );
+            $candleDayIsYomTov = $candleDayHolidays['isYomTov'];
+            $afterTzais = false;
+
+            // Lighting for Shabbat must precede sunset even on Yom Tov.
+            if (($candleDayIsShabbat || $candleDayIsYomTov) &&
+                $nextDayIsYomTov &&
+                !$nextDayIsShabbat) {
+                $afterTzais = true;
+            }
+
+            return [
+                'date' => $candleDate,
+                'afterTzais' => $afterTzais
+            ];
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Determine the date on which the displayed period of holiness ends.
+ *
+ * ```mermaid
+ * flowchart TD
+ *     A["Selected date"] --> B{"Today Shabbat or Yom Tov?"}
+ *     B -->|Yes| C{"Tomorrow Shabbat or Yom Tov?"}
+ *     C -->|Yes| D["Return null"]
+ *     C -->|No| E["Return selected date"]
+ *     B -->|No| F{"Yom Tov through Sunday after upcoming Shabbat?"}
+ *     F -->|Yes| D
+ *     F -->|No| G["Return upcoming Shabbat date"]
+ * ```
+ */
+function getKodeshEndDate(
+    DateTimeImmutable $date,
+    DateTimeImmutable $shabbatDate
+): ?DateTimeImmutable
+{
+    $weekday = (int) $date->format('w');
+    $jewishDate = getJewishDate($date);
+    $holidays = getHolidayFlags($jewishDate, $weekday);
+
+    if ($weekday === 6 || $holidays['isYomTov']) {
+        $nextDate = $date->modify('+1 day');
+        $nextWeekday = (int) $nextDate->format('w');
+        $nextJewishDate = getJewishDate($nextDate);
+        $nextHolidays = getHolidayFlags($nextJewishDate, $nextWeekday);
+
+        // Do not display an end time during a continuous holy period.
+        if ($nextWeekday === 6 || $nextHolidays['isYomTov']) {
+            return null;
+        }
+
+        return $date;
+    }
+
+    // Preview only an ordinary Shabbat, including its Saturday evening.
+    $sundayDate = $shabbatDate->modify('+1 day');
+
+    for (
+        $checkDate = $date;
+        $checkDate <= $sundayDate;
+        $checkDate = $checkDate->modify('+1 day')
+    ) {
+        $checkWeekday = (int) $checkDate->format('w');
+        $checkJewishDate = getJewishDate($checkDate);
+        $checkHolidays = getHolidayFlags($checkJewishDate, $checkWeekday);
+
+        if ($checkHolidays['isYomTov']) {
+            return null;
+        }
+    }
+
+    return $shabbatDate;
 }
