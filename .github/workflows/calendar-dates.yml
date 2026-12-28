@@ -38,6 +38,8 @@ jobs:
         run: php tests/test_schedule.php
       - name: Test displayed Jewish date
         run: php tests/test_displayed_date.php
+      - name: Test liturgical insertions
+        run: php tests/test_liturgy.php
       - name: Run HTTP integration tests
         run: |
           php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
