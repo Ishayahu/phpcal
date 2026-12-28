@@ -40,6 +40,38 @@ function getJewishDate(DateTimeImmutable $date): array
     ];
 }
 
+function isShabbatMevarchim(DateTimeImmutable $date): bool
+{
+    if ($date->format('w') !== '6') {
+        return false;
+    }
+
+    $jewishDate = getJewishDate($date);
+
+    if ($jewishDate['day'] === 1 ||
+        $jewishDate['day'] === 30) {
+        return false;
+    }
+
+    // Bless the upcoming month before Rosh Chodesh, except Tishri.
+    // No molad calculation or external Python process is needed.
+    for ($i = 1; $i <= 7; $i++) {
+        $nextDate = $date->modify("+$i days");
+        $nextJewishDate = getJewishDate($nextDate);
+
+        if ($nextJewishDate['monthName'] === 'Tishri') {
+            return false;
+        }
+
+        if ($nextJewishDate['day'] === 1 ||
+            $nextJewishDate['day'] === 30) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function getCalendarData(DateTimeImmutable $date): array
 {
     $weekday = (int) $date->format('w');
@@ -55,6 +87,7 @@ function getCalendarData(DateTimeImmutable $date): array
         'fridayDate' => $fridayDate,
         'shabbatDate' => $shabbatDate,
         'weekday' => $weekday,
+        'shabbatMevarchim' => isShabbatMevarchim($date),
         'isGregorianLeapYear' => (bool) isLeap((int) $date->format('Y')),
         'jewishDate' => $jewishDate,
         'holidays' => getHolidayFlags($jewishDate, $weekday),
