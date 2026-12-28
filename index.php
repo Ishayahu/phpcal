@@ -203,70 +203,19 @@ try {
 
         $tomorrowJewishMonthCTName = $calendar['nextJewishDate']['monthName'];
 
-    //Если сегодня канун праздника, праздник или последний день праздника:
-        $erevYomTov = false;
-        $holAmoed = false;
-        $firstDayOfYomTov = false;
-        $secondDayOfYomTov = false;
-        $lastDayOfYomTov = false;
-        $firstDayCandleLigtning = false;
-        $secondDayCandleLigtning = false;
-        $mozeiYomTov = false;
-        if(
-            ($jewishDayCT==14 && $jewishMonthCTName=='Nisan') ||
-            ($jewishDayCT==14 && $jewishMonthCTName=='Tishri')
-//            ($jewishDayCT==3 && $jewishMonthCTName=='Tishri') ||
-//            ($jewishDayCT==10 && $jewishMonthCTName=='Tevet') ||
-//            ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz') ||
-//            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
-        ){
-            $erevYomTov=true;
-            $firstDayCandleLigtning = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
-        }
-        // TODO тут надо учесть вариант шабата после йом-това. но это потом
-        if(
-            ($jewishDayCT==16 && $jewishMonthCTName=='Nisan') ||
-            ($jewishDayCT==16 && $jewishMonthCTName=='Tishri')
-//            ($jewishDayCT==3 && $jewishMonthCTName=='Tishri') ||
-//            ($jewishDayCT==10 && $jewishMonthCTName=='Tevet') ||
-//            ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz') ||
-//            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
-        ){
-            $mozeiYomTov=true;
-            $mozeiYomTovTime = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
-        }
-        if(
-            ($jewishDayCT==15 && $jewishMonthCTName=='Nisan') ||
-            ($jewishDayCT==15 && $jewishMonthCTName=='Tishri')
-//            ($jewishDayCT==3 && $jewishMonthCTName=='Tishri') ||
-//            ($jewishDayCT==10 && $jewishMonthCTName=='Tevet') ||
-//            ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz') ||
-//            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
-        ){
-            $secondDayOfYomTov=true;
-            $secondDayCandleLigtning = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
-        }
-        if(
-            ($jewishDayCT==22 && $jewishMonthCTName=='Nisan') ||
-            ($jewishDayCT==23 && $jewishMonthCTName=='Tishri')
-//            ($jewishDayCT==3 && $jewishMonthCTName=='Tishri') ||
-//            ($jewishDayCT==10 && $jewishMonthCTName=='Tevet') ||
-//            ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz') ||
-//            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
-        ){
-            $lastDayOfYomTov=true;
-        }
-        if(
-            ($jewishMonthCTName=='Nisan' && ($jewishDayCT>15 && $jewishDayCT<21)) ||
-            ($jewishMonthCTName=='Tishri' && ($jewishDayCT>15 && $jewishDayCT<21))
-//            ($jewishDayCT==14 && $jewishMonthCTName=='Tishri')
-//            ($jewishDayCT==3 && $jewishMonthCTName=='Tishri') ||
-//            ($jewishDayCT==10 && $jewishMonthCTName=='Tevet') ||
-//            ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz') ||
-//            ($jewishDayCT==9 && $jewishMonthCTName=='Av')
-        ){
-            $holAmoed=true;
-        }
+        // The shared legacy sidebar consumes these names. Keep its interface
+        // while moving the calendar decisions out of the presentation.
+        $holidays = $calendar['holidays'];
+        $erevYomTov = $holidays['erevYomTov'];
+        $firstDayOfYomTov = $holidays['firstDayOfYomTov'];
+        $secondDayOfYomTov = $holidays['secondDayOfYomTov'];
+        $lastDayOfYomTov = $holidays['lastDayOfYomTov'];
+        $holAmoed = $holidays['holAmoed'];
+        $mozeiYomTov = $holidays['mozeiYomTov'];
+        $firstDayCandleLigtning = $erevYomTov ? $complexZmanimCalendar : false;
+        $secondDayCandleLigtning = $firstDayOfYomTov ? $complexZmanimCalendar : false;
+        $mozeiYomTovTime = $mozeiYomTov ? $complexZmanimCalendar : false;
+
         // Отладка времени конца шабата
         if (false) {
             echo "<!-- SHABAT-->\n";
@@ -343,28 +292,8 @@ try {
 
 
 
-        $tishaBeAv=false;
-        $tzom=false;
-        echo "<!-- HE DAY:MONTH $jewishDayCT / $jewishMonthCTName -->";
-        if (($jewishDayCT==9 && $jewishMonthCTName=='Av' && $selectedWeekday!=6)||
-            ($jewishDayCT==10 && $jewishMonthCTName=='Av' && $selectedWeekday==0)
-        ){
-            $tishaBeAv=true;
-        }
-        // "Tishri", "Heshvan", "Kislev", "Tevet", "Shevat", "AdarI", "AdarII", "Nisan", "Iyyar", "Sivan", "Tammuz", "Av", "Elul"
-        if(
-                ($jewishDayCT==13 && $jewishMonthCTName=='AdarII') ||
-                ($jewishDayCT==13 && $jewishMonthCTName=='Adar') ||
-                ($jewishDayCT==3 && $jewishMonthCTName=='Tishri') ||
-                ($jewishDayCT==10 && $jewishMonthCTName=='Tevet') ||
-                ($jewishDayCT==17 && $jewishMonthCTName=='Tammuz' && $selectedWeekday!=6) ||
-                ($jewishDayCT==18 && $jewishMonthCTName=='Tammuz' && $selectedWeekday==0) ||
-                ($jewishDayCT==9 && $jewishMonthCTName=='Av' && $selectedWeekday!=6) ||
-                ($jewishDayCT==10 && $jewishMonthCTName=='Av' && $selectedWeekday==0)
-        ){
-            $tzom=true;
-        }
-
+        $tishaBeAv = $holidays['tishaBeAv'];
+        $tzom = $holidays['tzom'];
 
         // my debugs
         $roshChodeshDebug = false;

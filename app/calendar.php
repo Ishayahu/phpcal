@@ -48,6 +48,7 @@ function getCalendarData(DateTimeImmutable $date): array
     $fridayDate = $date->modify(sprintf('%+d days', 5 - $weekday));
     $shabbatDate = $date->modify(sprintf('%+d days', 6 - $weekday));
     $shabbatJewishDate = getJewishDate($shabbatDate);
+    $jewishDate = getJewishDate($date);
     return [
         'selectedDate' => $date,
         'nextDate' => $nextDate,
@@ -55,9 +56,172 @@ function getCalendarData(DateTimeImmutable $date): array
         'shabbatDate' => $shabbatDate,
         'weekday' => $weekday,
         'isGregorianLeapYear' => (bool) isLeap((int) $date->format('Y')),
-        'jewishDate' => getJewishDate($date),
+        'jewishDate' => $jewishDate,
+        'holidays' => getHolidayFlags($jewishDate, $weekday),
         'nextJewishDate' => getJewishDate($nextDate),
         'shabbatJewishDate' => $shabbatJewishDate,
         'torahSections' => getTorahSections($shabbatJewishDate['month'], $shabbatJewishDate['day'], $shabbatJewishDate['year']),
+    ];
+}
+
+/**
+ * Diaspora holiday phases describe the evening liturgical transition:
+ * first day: another Yom Tov follows;
+ * second day: Hol Hamoed follows (Yaale Veyavo and Havdalah);
+ * last day: the festival ends (Havdalah, no festival Yaale Veyavo).
+ * Shabbat and other independent liturgical obligations are handled separately.
+ */
+function getHolidayFlags(array $jewishDate, int $weekday): array
+{
+    $day = $jewishDate['day'];
+    $month = $jewishDate['monthName'];
+    $erevYomTov = false;
+    $firstDayOfYomTov = false;
+    $secondDayOfYomTov = false;
+    $lastDayOfYomTov = false;
+    $holAmoed = false;
+    $tishaBeAv = false;
+    $tzom = false;
+
+    // Rosh Hashanah
+    if ($month === 'Elul' && $day === 29) {
+        $erevYomTov = true;
+    }
+    if ($month === 'Tishri') {
+        if ($day === 1) {
+            $firstDayOfYomTov = true;
+        }
+        if ($day === 2) {
+            $lastDayOfYomTov = true;
+        }
+
+        // Fast of Gedaliah: postpone from Shabbat to Sunday.
+        if ($day === 3 && $weekday !== 6) {
+            $tzom = true;
+        }
+        if ($day === 4 && $weekday === 0) {
+            $tzom = true;
+        }
+
+        // Yom Kippur is a single-day festival.
+        if ($day === 9) {
+            $erevYomTov = true;
+        }
+        if ($day === 10) {
+            $lastDayOfYomTov = true;
+            $tzom = true;
+        }
+
+        // Sukkot
+        if ($day === 14) {
+            $erevYomTov = true;
+        }
+        if ($day === 15) {
+            $firstDayOfYomTov = true;
+        }
+        if ($day === 16) {
+            $secondDayOfYomTov = true;
+        }
+        if ($day >= 17 && $day <= 21) {
+            $holAmoed = true;
+        }
+
+        // Shemini Atzeret and Simchat Torah
+        if ($day === 21) {
+            $erevYomTov = true;
+        }
+        if ($day === 22) {
+            $firstDayOfYomTov = true;
+        }
+        if ($day === 23) {
+            $lastDayOfYomTov = true;
+        }
+    }
+
+    // Tenth of Tevet
+    if ($month === 'Tevet' && $day === 10) {
+        $tzom = true;
+    }
+
+    // Fast of Esther: advance to Thursday when 13 Adar is Shabbat.
+    if ($month === 'Adar' || $month === 'AdarII') {
+        if ($day === 13 && $weekday !== 6) {
+            $tzom = true;
+        }
+        if ($day === 11 && $weekday === 4) {
+            $tzom = true;
+        }
+    }
+
+    // Pesach
+    if ($month === 'Nisan') {
+        if ($day === 14) {
+            $erevYomTov = true;
+        }
+        if ($day === 15) {
+            $firstDayOfYomTov = true;
+        }
+        if ($day === 16) {
+            $secondDayOfYomTov = true;
+        }
+        if ($day >= 17 && $day <= 20) {
+            $holAmoed = true;
+        }
+        if ($day === 20) {
+            $erevYomTov = true;
+        }
+        if ($day === 21) {
+            $firstDayOfYomTov = true;
+        }
+        if ($day === 22) {
+            $lastDayOfYomTov = true;
+        }
+    }
+
+    // Shavuot
+    if ($month === 'Sivan') {
+        if ($day === 5) {
+            $erevYomTov = true;
+        }
+        if ($day === 6) {
+            $firstDayOfYomTov = true;
+        }
+        if ($day === 7) {
+            $lastDayOfYomTov = true;
+        }
+    }
+
+    // Seventeenth of Tammuz
+    if ($month === 'Tammuz') {
+        if ($day === 17 && $weekday !== 6) {
+            $tzom = true;
+        }
+        if ($day === 18 && $weekday === 0) {
+            $tzom = true;
+        }
+    }
+
+    // Ninth of Av
+    if ($month === 'Av') {
+        if ($day === 9 && $weekday !== 6) {
+            $tishaBeAv = true;
+            $tzom = true;
+        }
+        if ($day === 10 && $weekday === 0) {
+            $tishaBeAv = true;
+            $tzom = true;
+        }
+    }
+
+    return [
+        'erevYomTov' => $erevYomTov,
+        'firstDayOfYomTov' => $firstDayOfYomTov,
+        'secondDayOfYomTov' => $secondDayOfYomTov,
+        'lastDayOfYomTov' => $lastDayOfYomTov,
+        'isYomTov' => $firstDayOfYomTov || $secondDayOfYomTov || $lastDayOfYomTov,
+        'mozeiYomTov' => $secondDayOfYomTov || $lastDayOfYomTov,
+        'holAmoed' => $holAmoed,
+        'tishaBeAv' => $tishaBeAv,
+        'tzom' => $tzom,
     ];
 }
