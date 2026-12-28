@@ -26,6 +26,8 @@ jobs:
         run: python3 -m pip install --user pyluach==2.3.0
       - name: Compare calendar against PyLuach
         run: python3 tests/test_calendar_oracle.py
+      - name: Compare molad against PyLuach
+        run: python3 tests/test_molad.py
       - name: Test Shabbat Mevarchim
         run: php tests/test_calendar.php
       - name: Test holiday phase rules
