@@ -40,6 +40,46 @@ function getJewishDate(DateTimeImmutable $date): array
     ];
 }
 
+/**
+ * The displayed date follows the synagogue's first Maariv, including CSV
+ * overrides, rather than a separately calculated astronomical boundary.
+ * Historical and future pages always show their daytime date.
+ *
+ * ```mermaid
+ * flowchart TD
+ *   A[Selected date and Moscow current time] --> B{Selected date is today?}
+ *   B -- No --> C[Daytime Jewish date]
+ *   B -- Yes --> D{First Maariv exists?}
+ *   D -- No --> C
+ *   D -- Yes --> E{Current time at or after first Maariv?}
+ *   E -- No --> C
+ *   E -- Yes --> F[Next Jewish date]
+ * ```
+ */
+function getDisplayedJewishDate(
+    array $calendar,
+    DateTimeImmutable $now,
+    ?array $maarivFirst
+): array {
+    $now = $now->setTimezone(new DateTimeZone('Europe/Moscow'));
+
+    if ($calendar['selectedDate']->format('Y-m-d') !== $now->format('Y-m-d')) {
+        return $calendar['jewishDate'];
+    }
+
+    if ($maarivFirst === null) {
+        return $calendar['jewishDate'];
+    }
+
+    $maarivTime = $now->setTime($maarivFirst[0], $maarivFirst[1]);
+
+    if ($now >= $maarivTime) {
+        return $calendar['nextJewishDate'];
+    }
+
+    return $calendar['jewishDate'];
+}
+
 function isShabbatMevarchim(DateTimeImmutable $date): bool
 {
     if ($date->format('w') !== '6') {
