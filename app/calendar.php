@@ -53,15 +53,12 @@ function isShabbatMevarchim(DateTimeImmutable $date): bool
         return false;
     }
 
-    // Bless the upcoming month before Rosh Chodesh, except Tishri.
+    // The synagogue uses the Mevarchim schedule for every month, including Tishri.
+    // The omission of the blessing for Tishri does not change the prayer schedule.
     // No molad calculation or external Python process is needed.
     for ($i = 1; $i <= 7; $i++) {
         $nextDate = $date->modify("+$i days");
         $nextJewishDate = getJewishDate($nextDate);
-
-        if ($nextJewishDate['monthName'] === 'Tishri') {
-            return false;
-        }
 
         if ($nextJewishDate['day'] === 1 ||
             $nextJewishDate['day'] === 30) {
