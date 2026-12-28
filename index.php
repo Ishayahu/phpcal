@@ -90,13 +90,7 @@ try {
         print "<!-- $currh: $currm -->";
         print "<!-- $timezone -->";
 
-        // https://github.com/zachweix/PhpZmanim
-        require 'vendor/autoload.php';
-        use PhpZmanim\Zmanim;
-        use PhpZmanim\Calendar\ComplexZmanimCalendar;
-        use PhpZmanim\Geo\GeoLocation;
-        // $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 186, "Europe/Moscow");
-        $geoLocation = new GeoLocation("MJCC", 55.790853, 37.608302, 0, "Europe/Moscow");
+        require_once __DIR__ . '/app/zmanim.php';
         include("torah.inc");
         require_once __DIR__ . '/app/calendar.php';
         $calendar = getCalendarData($selectedDate);
@@ -114,10 +108,7 @@ try {
 //        $shabesMevorkhim = molad();
         $shabesMevorkhim = "";
 
-        $complexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, $selectedYear, $selectedMonth, $selectedDay);
-//        $complexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, date("Y"), date("n"), date("j"));
-//        $complexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, '2022', '04', '15');
-        // $complexZmanimCalendar->setCalculatorType("Noaa");
+        $complexZmanimCalendar = getZmanimCalendar($selectedDate);
         echo "<!-- СМ тут: восход, конце Шма Танья/Гра-->\n";
         echo "<!-- ". $complexZmanimCalendar->sunrise . "-->\n";
 
@@ -193,8 +184,8 @@ try {
         echo "<!-- SHABAT: $dateSbDay / $dateSbMonth / $dateSbYear -->\n";
         echo "<!-- jewishDateCT: $jewishDateCT -->\n";
 
-        $fridayComplexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, $dateFrYear, $dateFrMonth, $dateFrDay);
-        $shabatComplexZmanimCalendar = new ComplexZmanimCalendar($geoLocation, $dateSbYear, $dateSbMonth, $dateSbDay);
+        $fridayComplexZmanimCalendar = getZmanimCalendar($calendar['fridayDate']);
+        $shabatComplexZmanimCalendar = getZmanimCalendar($calendar['shabbatDate']);
         $jewishMonthCTName = $calendar['jewishDate']['monthName'];
 
         echo "<!-- jewishMonthCT: $jewishMonthCT -->\n";
