@@ -1,6 +1,6 @@
 {
-  "require": {
-    "zachweix/php-zmanim": "*",
-    "edwardbrosens/bcmath": "*"
-  }
+    "require": {
+        "zachweix/php-zmanim": "^4.0",
+        "edwardbrosens/bcmath": "^0.1.4"
+    }
 }
