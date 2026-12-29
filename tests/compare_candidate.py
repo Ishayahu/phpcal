@@ -31,4 +31,9 @@ for p in sorted(Path("candidate").glob("*.json")):
         def special(row):
             return [(v["label"].replace("Выход шаббата","Конец субботы").replace("Выход йом това","Конец праздника"),time(v["time"])) for v in row["special"]]
         diff("special",day,special(a),special(b))
+        x,y=dict(special(a)),dict(special(b))
+        for label in sorted(x.keys()|y.keys()):
+            if x.get(label)==y.get(label): continue
+            kind = "removed" if label not in y else "added" if label not in x else "changed"
+            diff("special."+label+"."+kind,day,x.get(label),y.get(label))
 print(json.dumps({"counts":counts,"examples":examples},ensure_ascii=False,indent=2))
