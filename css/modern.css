@@ -72,3 +72,6 @@ body.modern { background: #fff; }
 }
 
 .modern #daytime.past h2, .modern #evening.past h2 { background: #edf0f3; color: #626e7c; }
+
+.modern nav { margin: 12px 0; padding: 12px; border: 1px solid #dce3eb; border-radius: 8px; }
+.modern nav .preferences { flex-basis: 100%; text-align: center; }

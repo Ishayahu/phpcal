@@ -31,9 +31,9 @@ body.classic {
     box-shadow: 0 0 10px rgba(0,0,0,.5);
 }
 .classic header h1 { font-size: 20px; margin: 0 auto 12px; padding: 8px; width: 84%; }
-.classic header nav { font: 14px system-ui, sans-serif; }
-.classic header nav form { margin: 6px 0; }
-.classic header input { max-width: 110px; }
+.classic nav { font: 14px system-ui, sans-serif; }
+.classic nav form { margin: 6px 0; }
+.classic nav input { max-width: 110px; }
 .classic header p { margin: 10px 0; }
 .classic header p:first-of-type { color: navy; font-size: 20px; font-weight: bold; }
 .classic header p:nth-of-type(2) { font-size: 30px; padding: 6px; }
@@ -118,3 +118,5 @@ body.classic {
     .classic main td { font-size: 24px; }
     .classic main td time[datetime]:not([datetime*=":"]) { font-size: 13px; }
 }
+
+.classic nav { text-align: center; margin: 16px 0; }

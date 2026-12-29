@@ -123,27 +123,6 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
 <?php endif; ?>
 <header>
     <h1><?= $escape($localNames['Synagogue title']) ?></h1>
-    <nav aria-label="<?= $escape($localNames['Date']) ?>">
-        <a href="<?= $escape($dateUrl($date->modify('-1 day'))) ?>"><?= $escape($localNames['Previous day']) ?></a> |
-        <a href="<?= $escape($dateUrl($now)) ?>"><?= $escape($localNames['Today']) ?></a> |
-        <a href="<?= $escape($dateUrl($calendar['nextDate'])) ?>"><?= $escape($localNames['Next day']) ?></a>
-        <form method="get">
-            <label for="date"><?= $escape($localNames['Date']) ?></label>
-            <input type="text" id="date" name="date" value="<?= $escape($date->format('Y-m-d')) ?>" placeholder="YYYY-MM-DD" required>
-            <input type="hidden" name="lang" value="<?= $escape($lang) ?>">
-            <input type="hidden" name="theme" value="<?= $escape($theme) ?>">
-            <?php if (!$showAccessSwitch): ?><input type="hidden" name="accessibility" value="0"><?php endif; ?>
-            <button type="submit"><?= $escape($localNames['Go to date']) ?></button>
-        </form>
-        <div class="preferences">
-            <?php foreach (['ru' => 'Русский', 'he' => 'עברית', 'en' => 'English'] as $code => $name): ?>
-                <a lang="<?= $code ?>" data-preference="lang" data-value="<?= $code ?>"<?= $lang === $code ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $code, 'theme' => $theme] + $accessQuery)) ?>"><?= $escape($name) ?></a>
-            <?php endforeach; ?>
-            <?php foreach (['classic', 'modern'] as $choice): ?>
-                <a data-preference="theme" data-value="<?= $choice ?>"<?= $theme === $choice ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $lang, 'theme' => $choice] + $accessQuery)) ?>"><?= $escape($localNames[$choice === 'classic' ? 'Classic theme' : 'Modern theme']) ?></a>
-            <?php endforeach; ?>
-        </div>
-    </nav>
     <p><time datetime="<?= $escape($date->format('Y-m-d')) ?>"><?= $escape(formatDate($date, $localNames)) ?></time> —
         <span id="jewish-date" data-evening-start="<?= $escape(formatTime($schedule['maarivFirst']) ?? '') ?>" data-daytime="<?= $escape(formatDate($calendar['jewishDate'], $localNames)) ?>" data-evening="<?= $escape(formatDate($calendar['nextJewishDate'], $localNames)) ?>"><?= $escape(formatDate($jewishDate, $localNames)) ?></span></p>
     <p><?= $escape($localNames['Torah portion']) ?>: <?= $escape(formatTorahReading($calendar['torahReadingIds'], $localNames)) ?></p>
@@ -227,6 +206,27 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
         </table>
     </section>
 </main>
+<nav aria-label="<?= $escape($localNames['Date']) ?>">
+    <a href="<?= $escape($dateUrl($date->modify('-1 day'))) ?>"><?= $escape($localNames['Previous day']) ?></a> |
+    <a href="<?= $escape($dateUrl($now)) ?>"><?= $escape($localNames['Today']) ?></a> |
+    <a href="<?= $escape($dateUrl($calendar['nextDate'])) ?>"><?= $escape($localNames['Next day']) ?></a>
+    <form method="get">
+        <label for="date"><?= $escape($localNames['Date']) ?></label>
+        <input type="text" id="date" name="date" value="<?= $escape($date->format('Y-m-d')) ?>" placeholder="YYYY-MM-DD" required>
+        <input type="hidden" name="lang" value="<?= $escape($lang) ?>">
+        <input type="hidden" name="theme" value="<?= $escape($theme) ?>">
+        <?php if (!$showAccessSwitch): ?><input type="hidden" name="accessibility" value="0"><?php endif; ?>
+        <button type="submit"><?= $escape($localNames['Go to date']) ?></button>
+    </form>
+    <div class="preferences">
+        <?php foreach (['ru' => 'Русский', 'he' => 'עברית', 'en' => 'English'] as $code => $name): ?>
+            <a lang="<?= $code ?>" data-preference="lang" data-value="<?= $code ?>"<?= $lang === $code ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $code, 'theme' => $theme] + $accessQuery)) ?>"><?= $escape($name) ?></a>
+        <?php endforeach; ?>
+        <?php foreach (['classic', 'modern'] as $choice): ?>
+            <a data-preference="theme" data-value="<?= $choice ?>"<?= $theme === $choice ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $lang, 'theme' => $choice] + $accessQuery)) ?>"><?= $escape($localNames[$choice === 'classic' ? 'Classic theme' : 'Modern theme']) ?></a>
+        <?php endforeach; ?>
+    </div>
+</nav>
 <footer>
     <p><?= $escape($localNames['Dedic']) ?></p>
     <p><a href="https://lasil.ru">LaSil/IT</a></p>
