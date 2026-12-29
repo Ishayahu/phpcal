@@ -102,7 +102,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
 </head>
 <body class="<?= $escape($theme) ?>">
 <header>
-    <h1>MJCC</h1>
+    <h1><?= $escape($localNames['Synagogue title']) ?></h1>
     <nav aria-label="<?= $escape($localNames['Date']) ?>">
         <a href="<?= $escape($dateUrl($date->modify('-1 day'))) ?>"><?= $escape($localNames['Previous day']) ?></a> |
         <a href="<?= $escape($dateUrl($now)) ?>"><?= $escape($localNames['Today']) ?></a> |
