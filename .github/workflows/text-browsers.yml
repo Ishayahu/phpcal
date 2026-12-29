@@ -1,0 +1,59 @@
+name: Text browser rendering
+on:
+  push:
+    branches: [feature/calendar-modernization]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: calendar, bcmath, mbstring
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: sudo apt-get update && sudo apt-get install -y lynx links
+      - name: Render actual pages
+        shell: bash
+        run: |
+          mkdir -p dumps
+          php -S 127.0.0.1:8000 > dumps/php.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:8000/; then break; fi
+            sleep 1
+          done
+          failed=0
+          for date in 2026-12-29 2027-01-01 2027-01-02 2027-04-22; do
+            for lang in ru en he; do
+              url="http://127.0.0.1:8000/?date=$date&lang=$lang"
+              if ! curl -fsS "$url" > "dumps/$date-$lang.html"; then failed=1; fi
+              for width in 40 80 120; do
+                for browser in lynx links; do
+                  out="dumps/$date-$lang-$browser-$width.txt"
+                  if [ "$browser" = lynx ]; then
+                    lynx -dump -display_charset=UTF-8 -width="$width" "$url" > "$out" || failed=1
+                  else
+                    links -dump -codepage UTF-8 -width "$width" "$url" > "$out" || failed=1
+                  fi
+                  test -s "$out" || failed=1
+                  if [ "$width" = 80 ] && [ "$lang" = ru ]; then
+                    echo "=== $out ==="
+                    cat "$out"
+                  fi
+                done
+              done
+            done
+          done
+          cat dumps/php.log
+          if grep -Ei 'PHP (Fatal error|Parse error|Warning|Notice|Deprecated)' dumps/php.log; then failed=1; fi
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: text-browser-dumps
+          path: dumps/
