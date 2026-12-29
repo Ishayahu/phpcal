@@ -1,0 +1,39 @@
+name: Calendar candidate baseline
+on:
+  push:
+    branches: [feature/calendar-modernization]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: calendar, bcmath, mbstring
+          tools: composer:v2
+          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
+      - run: composer install --no-interaction --prefer-dist
+      - name: Generate and verify candidate
+        run: |
+          cp tests/fixtures/schedules/*-dated.csv .
+          php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python3 tests/generate_baseline.py candidate
+          python3 tests/generate_baseline.py repeat
+          diff -ru candidate repeat
+          if grep -Ei 'PHP (Fatal error|Parse error|Warning|Notice|Deprecated)' /tmp/php-server.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ matrix.php }}
+          path: candidate/
