@@ -18,7 +18,12 @@ class ScheduleTests(unittest.TestCase):
 
     def check_override(self, filename, block_id, override):
         path = Path(filename)
-        # Exclusive creation prevents overwriting real schedules.
+        # Preserve the checked-in deployment schedule during isolated CI tests.
+        backup = path.with_suffix(".csv.test-backup")
+        if backup.exists():
+            raise RuntimeError("Unexpected schedule backup")
+        if path.exists():
+            path.rename(backup)
         with path.open("x", encoding="utf-8"):
             pass
         try:
@@ -50,6 +55,8 @@ class ScheduleTests(unittest.TestCase):
                 self.assertEqual(self.get_time("maarivLast", date), "--:--")
         finally:
             path.unlink(missing_ok=True)
+            if backup.exists():
+                backup.rename(path)
 
     def test_mincha(self):
         self.check_override("minha-dated.csv", "minchaKetana", "13:17")
