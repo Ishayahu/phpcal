@@ -41,6 +41,32 @@ const assert = require('node:assert/strict');
         await historical.close();
         console.log(engine.name(), theme, 'OK');
       }
+      const preferences = await browser.newPage();
+      const base = 'http://127.0.0.1:8000/index.php';
+      await preferences.goto(base+'?date=2025-01-01&lang=ru&theme=modern');
+      await preferences.locator('a[data-preference="theme"][data-value="classic"]').click();
+      await preferences.waitForURL('**theme=classic');
+      assert.equal(await preferences.locator('body').getAttribute('data-theme'), 'classic');
+      await preferences.locator('a[data-preference="lang"][data-value="he"]').click();
+      await preferences.waitForURL('**lang=he&theme=classic');
+      assert.equal(await preferences.locator('html').getAttribute('lang'), 'he');
+      assert.equal(new URL(preferences.url()).searchParams.get('date'), '2025-01-01');
+      await preferences.goto(base+'?date=2025-01-01');
+      await preferences.waitForURL('**lang=he&theme=classic');
+      assert.equal(await preferences.locator('html').getAttribute('lang'), 'he');
+      await preferences.goto(base+'?date=2025-01-01&lang=en&theme=modern');
+      assert.equal(await preferences.locator('html').getAttribute('lang'), 'en');
+      assert.equal(await preferences.locator('body').getAttribute('data-theme'), 'modern');
+      assert.deepEqual(await preferences.evaluate(() => [localStorage.getItem('phpcal.lang'), localStorage.getItem('phpcal.theme')]), ['he','classic']);
+      await preferences.close();
+      const noJS = await browser.newPage({javaScriptEnabled:false});
+      await noJS.goto(base+'?date=2025-01-01&lang=ru&theme=modern');
+      await noJS.locator('a[data-preference="theme"][data-value="classic"]').click();
+      assert.equal(await noJS.locator('body').getAttribute('data-theme'), 'classic');
+      await noJS.locator('a[data-preference="lang"][data-value="en"]').click();
+      assert.equal(await noJS.locator('html').getAttribute('lang'), 'en');
+      await noJS.close();
+      console.log(engine.name(), 'preferences OK');
     } finally { await browser.close(); }
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
