@@ -76,6 +76,21 @@ const assert = require('node:assert/strict');
         await historical.close();
         console.log(engine.name(), theme, 'OK');
       }
+      // Separate origin parent, narrow iframe, both themes and RTL.
+      for (const theme of ['classic','modern']) {
+        const embedded = await browser.newPage({viewport:{width:390,height:844}});
+        await embedded.route('http://parent.test/', route => route.fulfill({contentType:'text/html',body:'<iframe title="Calendar" style="width:320px;height:760px;border:0" src="http://127.0.0.1:8000/index.php?date=2027-01-01&lang=he&theme='+theme+'"></iframe>'}));
+        await embedded.goto('http://parent.test/');
+        const frame = embedded.frameLocator('iframe');
+        await frame.locator('#prayers').waitFor();
+        assert.equal(await frame.locator('html').getAttribute('dir'),'rtl');
+        assert.equal(await frame.locator('body').getAttribute('data-theme'),theme);
+        assert.ok(await frame.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth+1), 'iframe horizontal overflow: '+theme);
+        await frame.locator('a[data-preference="lang"][data-value="en"]').click();
+        await frame.locator('html[lang="en"]').waitFor();
+        assert.equal(embedded.url(),'http://parent.test/');
+        await embedded.close();
+      }
       const preferences = await browser.newPage();
       const base = 'http://127.0.0.1:8000/index.php';
       await preferences.goto(base+'?date=2025-01-01&lang=ru&theme=modern');
