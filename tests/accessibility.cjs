@@ -17,6 +17,9 @@ const fs = require('node:fs');
         const html = await response.text();
         const validation = await validator.validateString(html);
         const axe = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+        // Additional AAA rules for visual and motor accessibility supported by axe.
+        const aaa = await new AxeBuilder({page}).withRules(['color-contrast-enhanced']).analyze();
+        axe.violations.push(...aaa.violations);
         const keyboard = await page.locator('a[href], input:not([type=hidden]), button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).length);
         await page.evaluate(()=>document.activeElement.blur());
         const visited = new Set();
