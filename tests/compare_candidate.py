@@ -29,7 +29,7 @@ for p in sorted(Path("candidate").glob("*.json")):
             for k in sorted(x.keys()|y.keys()):
                 diff(section+"."+k,day,x.get(k),y.get(k))
         def special(row):
-            return [(v["label"].replace("Выход шаббата","Конец субботы").replace("Выход йом това","Конец праздника"),time(v["time"])) for v in row["special"]]
+            return [(v["label"].replace("Ближайшее зажигание свечей","Зажигание свечей").replace("Выход шаббата","Конец субботы").replace("Выход йом това","Конец праздника"),time(v["time"])) for v in row["special"]]
         diff("special",day,special(a),special(b))
         x,y=dict(special(a)),dict(special(b))
         for label in sorted(x.keys()|y.keys()):
