@@ -59,3 +59,24 @@ foreach ($cases as [$value, $morning, $tehillim, $nightfall, $late]) {
     }
 }
 echo count($cases) . " prayer schedule cases passed\n";
+
+foreach ([
+    '2026-01-12' => true,
+    '2026-01-16' => true,
+    '2026-01-17' => false,
+    '2026-03-29' => false,
+    '2026-04-02' => false,
+    '2026-04-03' => false,
+    '2026-09-11' => true,
+    '2026-09-12' => false,
+] as $value => $expected) {
+    $date = new DateTimeImmutable($value, $tz);
+    $calendar = getCalendarData($date);
+    $zmanim = [
+        'selected' => getDailyZmanim($date),
+        'friday' => getDailyZmanim($calendar['fridayDate']),
+        'shabbat' => getDailyZmanim($calendar['shabbatDate']),
+    ];
+    checkSchedule(getPrayerSchedule($calendar, $zmanim)['kabbalatShabbat'] !== null, $expected, "$value Kabbalat Shabbat");
+}
+echo "8 Kabbalat Shabbat eligibility cases passed\n";
