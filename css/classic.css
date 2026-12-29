@@ -57,7 +57,19 @@ body.classic {
     justify-content: space-between;
 }
 .classic #prayers tr { flex: 0 0 auto; }
-.classic #holy { align-self: end; }
+.classic #zmanim, .classic #holy {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+.classic #zmanim table, .classic #zmanim tbody,
+.classic #holy table, .classic #holy tbody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+.classic #zmanim tr, .classic #holy tr { flex: 0 0 auto; }
 .classic main:not(:has(#holy)) { grid-template-areas: "prayers zmanim" "daytime daytime" "lessons lessons"; }
 .classic main:not(:has(#holy)) #zmanim {
     align-self: stretch;
