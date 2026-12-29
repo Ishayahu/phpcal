@@ -33,7 +33,7 @@ body.modern {
 .modern th { text-align: start; font-weight: 400; }
 .modern td { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
 .modern .past { color: #626e7c; }
-.modern .past s { text-decoration: none; }
+.modern [data-track-time] s { text-decoration: none; }
 .modern #prayers[data-today] tr:not(.past):not(tr:not(.past) ~ tr) { background: #e8eff8; }
 .modern ul { margin: 0; padding-inline-start: 1.2em; }
 .modern footer { text-align: center; font-size: .875rem; }
