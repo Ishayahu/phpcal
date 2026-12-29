@@ -9,7 +9,7 @@ class ScheduleTests(unittest.TestCase):
         with urlopen(f"http://127.0.0.1:8000/index.php?lang=ru&date={date}",
                      timeout=15) as response:
             html = response.read().decode("utf-8")
-        match = re.search(r'<tr id="' + re.escape(block_id) + r'"[^>]*>(.*?)</tr>', html, re.S)
+        match = re.search(r'<tr\b[^>]*\sid="' + re.escape(block_id) + r'"[^>]*>(.*?)</tr>', html, re.S)
         if match is None:
             return "--:--"
         time = re.search(r'<time datetime="(\d{2}:\d{2})">', match.group(1))
