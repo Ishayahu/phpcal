@@ -27,6 +27,40 @@ const assert = require('node:assert/strict');
         await page.clock.runFor(2000);
         assert.equal(await row.evaluate(el => el.classList.contains('past')), true);
         assert.equal(await row.locator('s').count(), initialStrikeCount);
+        const jewish = page.locator('#jewish-date');
+        const boundary = await jewish.getAttribute('data-evening-start');
+        const dayText = await jewish.getAttribute('data-daytime');
+        const nightText = await jewish.getAttribute('data-evening');
+        assert.notEqual(dayText, nightText);
+        assert.match(boundary, /^\d{2}:\d{2}$/);
+        const classicText = await jewish.textContent();
+        const classicStates = await page.locator('#daytime, #evening').evaluateAll(nodes => nodes.map(n => n.classList.contains('past')));
+        await page.clock.setSystemTime(new Date('2026-12-29T'+boundary+':00+03:00').getTime()-1000);
+        await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+        const checkNext = async () => {
+          const rows = await page.locator('#prayers tr:not(.past)').evaluateAll(nodes => nodes.map(n => ({id:n.id,time:n.querySelector('time').dateTime,background:getComputedStyle(n).backgroundColor})));
+          const highlighted = rows.filter(n => n.background === 'rgb(232, 239, 248)');
+          assert.equal(highlighted.length, rows.length ? 1 : 0);
+          if (rows.length) assert.equal(highlighted[0].time, rows.map(n => n.time).sort()[0]);
+        };
+        if (theme === 'modern') {
+          assert.equal(await jewish.textContent(), dayText);
+          assert.equal(await page.locator('#daytime.past').count(), 0);
+          assert.equal(await page.locator('#evening.past').count(), 1);
+          await checkNext();
+        } else {
+          assert.equal(await page.locator('script[src*="modern.js"]').count(), 0);
+        }
+        await page.clock.runFor(2000);
+        if (theme === 'modern') {
+          assert.equal(await jewish.textContent(), nightText);
+          assert.equal(await page.locator('#daytime.past').count(), 1);
+          assert.equal(await page.locator('#evening.past').count(), 0);
+          await checkNext();
+        } else {
+          assert.equal(await jewish.textContent(), classicText);
+          assert.deepEqual(await page.locator('#daytime, #evening').evaluateAll(nodes => nodes.map(n => n.classList.contains('past'))), classicStates);
+        }
         await page.clock.setSystemTime(new Date('2026-12-29T23:59:59+03:00'));
         await page.route('**/index.php?lang=ru&theme='+theme, route => route.fulfill({body:'new day'}));
         const navigation = page.waitForURL('**/index.php?lang=ru&theme='+theme);
