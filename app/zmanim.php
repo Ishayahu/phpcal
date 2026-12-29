@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../vendor-web/autoload.php';
 
 use PhpZmanim\Calendar\ComplexZmanimCalendar;
 use PhpZmanim\Geo\GeoLocation;
