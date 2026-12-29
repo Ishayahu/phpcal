@@ -71,6 +71,12 @@ const fs = require('node:fs');
         if(!validation.valid || axe.violations.length) findings.push({theme,lang,width,date,html:validation.results.flatMap(r=>r.messages),axe:axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
         console.log(theme,lang,width,date,'HTML',validation.valid,'axe',axe.violations.map(v=>v.id).join(',')||'OK');
       }
+      // Explicit embedding opt-out must survive every internal navigation.
+      await page.goto('http://127.0.0.1:8000/index.php?lang='+lang+'&theme='+theme+'&accessibility=0');
+      assert.equal(await page.locator('#access-switch').count(),0);
+      const internalLinks = await page.locator('a[href^="?"]').evaluateAll(nodes=>nodes.map(n=>n.href));
+      assert.ok(internalLinks.length>0 && internalLinks.every(h=>new URL(h).searchParams.get('accessibility')==='0'));
+      assert.equal(await page.locator('input[name="accessibility"]').inputValue(),'0');
       await context.close();
     }
   } finally { await browser.close(); fs.writeFileSync('accessibility-report.json',JSON.stringify(findings,null,2)); }
