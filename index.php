@@ -47,6 +47,7 @@ $prayerLabels = [
     'minchaGedola' => 'Mincha Gdola',
     'minchaKetana' => 'Mincha before sunset',
     'maarivFirst' => 'Maariv at nightfall',
+    'maarivMiddle' => 'Maariv',
     'maarivLast' => 'Maariv',
 ];
 $zmanimLabels = [
@@ -122,10 +123,10 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
             <tbody>
             <?php foreach ($prayerLabels as $key => $label): ?>
                 <?php if ($schedule[$key] === null) continue; ?>
-                <?php $time = formatTime($schedule[$key]); ?>
-                <tr id="<?= $escape($key) ?>"<?= $isToday && $time <= $now->format('H:i') ? ' class="past"' : '' ?>>
-                    <th scope="row"><?= $escape($localNames[$label]) ?></th>
-                    <td><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time></td>
+                <?php $time = formatTime($schedule[$key]); $past = $isToday && $time <= $now->format('H:i'); ?>
+                <tr id="<?= $escape($key) ?>"<?= $past ? ' class="past"' : '' ?>>
+                    <th scope="row"><?= $past ? '<s>' : '' ?><?= $escape($localNames[$label]) ?><?= $past ? '</s>' : '' ?></th>
+                    <td><?= $past ? '<s>' : '' ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?= $past ? '</s>' : '' ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -154,8 +155,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
                 <?php $time = formatTime($eventTime); ?>
                 <tr>
                     <th scope="row"><?= $escape($localNames[$label]) ?></th>
-                    <td><time datetime="<?= $escape($eventDate->format('Y-m-d')) ?>"><?= $escape(formatDate($eventDate, $localNames)) ?></time></td>
-                    <td><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time></td>
+                    <td><time datetime="<?= $escape($eventDate->format('Y-m-d') . 'T' . $time . ':00+03:00') ?>"><?= $escape($time) ?></time></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
