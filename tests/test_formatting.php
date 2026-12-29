@@ -14,6 +14,7 @@ function checkEqual($actual, $expected): void
 $ru = getLocalization('ru');
 $en = getLocalization('en');
 $he = getLocalization('he');
+checkEqual(formatTime(null), null);
 checkEqual(formatTime([7, 5]), '07:05');
 checkEqual(formatTime(new DateTimeImmutable('2027-01-15 07:05:59')), '07:05');
 checkEqual(formatDate(new DateTimeImmutable('2027-01-15'), $ru), '15 января 2027');
@@ -40,4 +41,4 @@ for ($jd = jewishtojd(1,1,5750); $jd < jewishtojd(1,1,5850); $jd++) {
     }
     $count++;
 }
-echo "$count Shabbat readings and 9 formatting checks verified\n";
+echo "$count Shabbat readings and 10 formatting checks verified\n";
