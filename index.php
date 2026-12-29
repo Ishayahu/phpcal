@@ -96,7 +96,7 @@ $dateUrl = static fn(DateTimeInterface $day): string => '?' . http_build_query([
 ]);
 $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
 ?>
-<!doctype html>
+<!DOCTYPE html>
 <html lang="<?= $escape($lang) ?>" dir="<?= $lang === 'he' ? 'rtl' : 'ltr' ?>">
 <head>
     <meta charset="utf-8">
