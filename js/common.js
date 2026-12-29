@@ -37,7 +37,7 @@
         timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit',
         day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
     });
-    const rows = [...document.querySelectorAll('#prayers tr, #zmanim tr')]
+    const rows = [...document.querySelectorAll('[data-track-time]')]
         .map(row => ({row, time: row.querySelector('time[datetime]')?.getAttribute('datetime')}))
         .filter(({time}) => /^\d{2}:\d{2}$/.test(time || ''));
 
@@ -56,8 +56,8 @@
             const past = entry.time <= time;
             entry.row.classList.toggle('past', past);
             // Preserve the semantic strike-through used by the server for prayers.
-            if (entry.row.closest('#prayers')) {
-                for (const cell of entry.row.cells) {
+            {
+                for (const cell of entry.row.querySelectorAll('[data-strike-past]')) {
                     const strike = cell.querySelector(':scope > s');
                     if (past && !strike) {
                         const wrapper = document.createElement('s');
