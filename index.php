@@ -144,8 +144,8 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
                 <?php if ($schedule[$key] === null) continue; ?>
                 <?php $time = formatTime($schedule[$key]); $past = $isToday && $time <= $now->format('H:i'); ?>
                 <tr data-track-time id="<?= $escape($key) ?>"<?= $past ? ' class="past"' : '' ?>>
-                    <th scope="row" data-strike-past><?= $past ? '<s>' : '' ?><?= $escape($localNames[$label]) ?><?= $past ? '</s>' : '' ?></th>
-                    <td data-strike-past><?= $past ? '<s>' : '' ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?= $past ? '</s>' : '' ?></td>
+                    <th scope="row"><?= $past ? '<s>' : '' ?><?= $escape($localNames[$label]) ?><?= $past ? '</s>' : '' ?></th>
+                    <td><?= $past ? '<s>' : '' ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?= $past ? '</s>' : '' ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
