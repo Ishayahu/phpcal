@@ -4,7 +4,7 @@
     const page = document.body;
     // Explicit URL parameters override stored preferences without overwriting them.
     const url = new URL(location.href);
-    const allowed = {lang: ['ru', 'he', 'en'], theme: ['classic', 'modern']};
+    const allowed = {lang: ['ru', 'he', 'en'], theme: ['classic', 'modern', 'accessible']};
     const storageKey = key => 'phpcal.' + key;
     try {
         let changed = false;
@@ -29,6 +29,27 @@
         if (!allowed[preference]?.includes(value)) return;
         try { localStorage.setItem(storageKey(preference), value); } catch (_) {}
     });
+
+    const switcher = document.getElementById('access-switch');
+    if (switcher) {
+        const button = switcher.querySelector('button');
+        let collapsed = false;
+        try { collapsed = localStorage.getItem(storageKey('accessCollapsed')) === '1'; } catch (_) {}
+        function position() {
+            if (collapsed) document.querySelector('footer').append(switcher);
+            else document.querySelector('header').before(switcher);
+            button.textContent = collapsed ? '↑' : '×';
+            button.setAttribute('aria-label', collapsed ? button.dataset.up : button.dataset.down);
+        }
+        position();
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            collapsed = !collapsed;
+            try { localStorage.setItem(storageKey('accessCollapsed'), collapsed ? '1' : '0'); } catch (_) {}
+            position();
+            button.focus();
+        });
+    }
 
     const selectedDate = page.dataset.date;
     if (page.dataset.today !== '1') return;
