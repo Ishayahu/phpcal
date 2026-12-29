@@ -52,7 +52,7 @@ const fs = require('node:fs');
           const style = await page.addStyleTag({content: mode==='large-text'
             ? 'html {font-size:200%!important} body.accessible {font-size:2.25rem!important}'
             : mode==='text-spacing' ? '* {line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p {margin-bottom:2em!important}' : '/* unchanged */'});
-          const overflow = await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+          const overflow = await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth, offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,id:e.id,cls:e.className,text:e.textContent.slice(0,90),left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right,scroll:e.scrollWidth,client:e.clientWidth})).filter(e=>e.right>innerWidth+1||e.left< -1||(e.client>0&&e.scroll>e.client+2)).slice(0,25)}));
           if(overflow.scroll>overflow.width+1) findings.push({theme,lang,width,date,mode,overflow});
           await style.evaluate(e=>e.remove());
         }
