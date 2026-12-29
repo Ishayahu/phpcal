@@ -222,7 +222,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "12:55",
-      "minchaKetana": "15:52",
+      "minchaKetana": "15:53",
       "maarivFirst": "16:59",
       "maarivMiddle": "20:00",
       "maarivLast": "22:00"
@@ -231,8 +231,8 @@
       "alosHashachar": "06:52",
       "sunrise": "08:57",
       "sofZmanShmaBaalHatanya": "10:42",
-      "chatzos": "12:34",
-      "sunset": "16:12",
+      "chatzos": "12:35",
+      "sunset": "16:13",
       "tzaisBaalHatanya": "16:58"
     },
     "special": [
@@ -313,7 +313,7 @@
       "alosHashachar": "06:52",
       "sunrise": "08:56",
       "sofZmanShmaBaalHatanya": "10:42",
-      "chatzos": "12:35",
+      "chatzos": "12:36",
       "sunset": "16:15",
       "tzaisBaalHatanya": "17:01"
     },
@@ -356,7 +356,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "16:07"
+        "time": "16:08"
       },
       {
         "label": "Конец субботы",
@@ -364,7 +364,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "17:07"
+        "time": "17:08"
       },
       {
         "label": "Шахарит в шаббат",
@@ -401,7 +401,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "16:07"
+        "time": "16:08"
       },
       {
         "label": "Конец субботы",
@@ -409,7 +409,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "17:07"
+        "time": "17:08"
       },
       {
         "label": "Шахарит в шаббат",
@@ -446,7 +446,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "16:07"
+        "time": "16:08"
       },
       {
         "label": "Конец субботы",
@@ -454,7 +454,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "17:07"
+        "time": "17:08"
       },
       {
         "label": "Шахарит в шаббат",
@@ -491,7 +491,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "16:07"
+        "time": "16:08"
       },
       {
         "label": "Конец субботы",
@@ -499,7 +499,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "17:07"
+        "time": "17:08"
       },
       {
         "label": "Шахарит в шаббат",
@@ -529,14 +529,14 @@
       "alosHashachar": "06:49",
       "sunrise": "08:52",
       "sofZmanShmaBaalHatanya": "10:41",
-      "chatzos": "12:37",
+      "chatzos": "12:38",
       "sunset": "16:24",
       "tzaisBaalHatanya": "17:08"
     },
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "16:07"
+        "time": "16:08"
       },
       {
         "label": "Конец субботы",
@@ -544,7 +544,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "17:07"
+        "time": "17:08"
       },
       {
         "label": "Шахарит в шаббат",
@@ -565,7 +565,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "12:59",
-      "minchaKetana": "16:05",
+      "minchaKetana": "16:06",
       "maarivFirst": "17:11"
     },
     "zmanim": {
@@ -573,13 +573,13 @@
       "sunrise": "08:51",
       "sofZmanShmaBaalHatanya": "10:41",
       "chatzos": "12:38",
-      "sunset": "16:25",
+      "sunset": "16:26",
       "tzaisBaalHatanya": "17:10"
     },
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "16:07"
+        "time": "16:08"
       },
       {
         "label": "Конец субботы",
@@ -587,7 +587,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "17:07"
+        "time": "17:08"
       },
       {
         "label": "Шахарит в шаббат",
@@ -647,7 +647,7 @@
       "alosHashachar": "06:47",
       "sunrise": "08:49",
       "sofZmanShmaBaalHatanya": "10:40",
-      "chatzos": "12:38",
+      "chatzos": "12:39",
       "sunset": "16:29",
       "tzaisBaalHatanya": "17:13"
     },
@@ -782,7 +782,7 @@
       "alosHashachar": "06:45",
       "sunrise": "08:45",
       "sofZmanShmaBaalHatanya": "10:39",
-      "chatzos": "12:39",
+      "chatzos": "12:40",
       "sunset": "16:35",
       "tzaisBaalHatanya": "17:18"
     },
@@ -1334,7 +1334,7 @@
       "alosHashachar": "06:29",
       "sunrise": "08:24",
       "sofZmanShmaBaalHatanya": "10:30",
-      "chatzos": "12:42",
+      "chatzos": "12:43",
       "sunset": "17:02",
       "tzaisBaalHatanya": "17:43"
     },
@@ -2011,7 +2011,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "13:09",
-      "minchaKetana": "17:16",
+      "minchaKetana": "17:17",
       "maarivFirst": "18:16",
       "maarivMiddle": "20:00",
       "maarivLast": "22:00"
@@ -2021,7 +2021,7 @@
       "sunrise": "07:51",
       "sofZmanShmaBaalHatanya": "10:14",
       "chatzos": "12:43",
-      "sunset": "17:36",
+      "sunset": "17:37",
       "tzaisBaalHatanya": "18:15"
     },
     "special": [
@@ -2273,7 +2273,7 @@
       "alosHashachar": "05:47",
       "sunrise": "07:36",
       "sofZmanShmaBaalHatanya": "10:07",
-      "chatzos": "12:43",
+      "chatzos": "12:42",
       "sunset": "17:49",
       "tzaisBaalHatanya": "18:27"
     },
@@ -2527,7 +2527,7 @@
       "alosHashachar": "05:33",
       "sunrise": "07:22",
       "sofZmanShmaBaalHatanya": "09:59",
-      "chatzos": "12:42",
+      "chatzos": "12:41",
       "sunset": "18:02",
       "tzaisBaalHatanya": "18:39"
     },
@@ -2735,7 +2735,7 @@
       "alosHashachar": "05:20",
       "sunrise": "07:09",
       "sofZmanShmaBaalHatanya": "09:52",
-      "chatzos": "12:41",
+      "chatzos": "12:40",
       "sunset": "18:13",
       "tzaisBaalHatanya": "18:50"
     },
@@ -2915,7 +2915,7 @@
       "alosHashachar": "05:09",
       "sunrise": "06:59",
       "sofZmanShmaBaalHatanya": "09:47",
-      "chatzos": "12:40",
+      "chatzos": "12:39",
       "sunset": "18:21",
       "tzaisBaalHatanya": "18:58"
     },
@@ -3078,7 +3078,7 @@
       "alosHashachar": "04:58",
       "sunrise": "06:49",
       "sofZmanShmaBaalHatanya": "09:41",
-      "chatzos": "12:39",
+      "chatzos": "12:38",
       "sunset": "18:29",
       "tzaisBaalHatanya": "19:06"
     },
@@ -3376,7 +3376,7 @@
       "alosHashachar": "04:38",
       "sunrise": "06:30",
       "sofZmanShmaBaalHatanya": "09:31",
-      "chatzos": "12:37",
+      "chatzos": "12:36",
       "sunset": "18:44",
       "tzaisBaalHatanya": "19:21"
     },
@@ -3511,7 +3511,7 @@
       "alosHashachar": "04:29",
       "sunrise": "06:23",
       "sofZmanShmaBaalHatanya": "09:27",
-      "chatzos": "12:36",
+      "chatzos": "12:35",
       "sunset": "18:50",
       "tzaisBaalHatanya": "19:27"
     },
@@ -3810,7 +3810,7 @@
       "alosHashachar": "04:07",
       "sunrise": "06:04",
       "sofZmanShmaBaalHatanya": "09:16",
-      "chatzos": "12:34",
+      "chatzos": "12:33",
       "sunset": "19:04",
       "tzaisBaalHatanya": "19:42"
     },
@@ -3928,7 +3928,7 @@
       "alosHashachar": "03:58",
       "sunrise": "05:56",
       "sofZmanShmaBaalHatanya": "09:12",
-      "chatzos": "12:33",
+      "chatzos": "12:32",
       "sunset": "19:10",
       "tzaisBaalHatanya": "19:48"
     },
@@ -4351,7 +4351,7 @@
       "alosHashachar": "03:20",
       "sunrise": "05:28",
       "sofZmanShmaBaalHatanya": "08:56",
-      "chatzos": "12:30",
+      "chatzos": "12:29",
       "sunset": "19:32",
       "tzaisBaalHatanya": "20:12"
     },
@@ -4689,7 +4689,7 @@
       "alosHashachar": "02:45",
       "sunrise": "05:06",
       "sofZmanShmaBaalHatanya": "08:44",
-      "chatzos": "12:28",
+      "chatzos": "12:27",
       "sunset": "19:50",
       "tzaisBaalHatanya": "20:32"
     },
@@ -6222,9 +6222,9 @@
     },
     "zmanim": {
       "alosHashachar": null,
-      "sunrise": "03:55",
+      "sunrise": "03:56",
       "sofZmanShmaBaalHatanya": "08:08",
-      "chatzos": "12:26",
+      "chatzos": "12:27",
       "sunset": "20:59",
       "tzaisBaalHatanya": "21:55"
     },
@@ -6425,7 +6425,7 @@
       "alosHashachar": null,
       "sunrise": "03:49",
       "sofZmanShmaBaalHatanya": "08:05",
-      "chatzos": "12:27",
+      "chatzos": "12:28",
       "sunset": "21:06",
       "tzaisBaalHatanya": "22:05"
     },
@@ -6461,7 +6461,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "13:13",
-      "minchaKetana": "20:48",
+      "minchaKetana": "20:47",
       "maarivFirst": "22:07"
     },
     "zmanim": {
@@ -6469,7 +6469,7 @@
       "sunrise": "03:49",
       "sofZmanShmaBaalHatanya": "08:04",
       "chatzos": "12:28",
-      "sunset": "21:08",
+      "sunset": "21:07",
       "tzaisBaalHatanya": "22:06"
     },
     "special": [
@@ -6754,7 +6754,7 @@
     },
     "zmanim": {
       "alosHashachar": null,
-      "sunrise": "03:44",
+      "sunrise": "03:45",
       "sofZmanShmaBaalHatanya": "08:03",
       "chatzos": "12:29",
       "sunset": "21:14",
@@ -7045,7 +7045,7 @@
       "alosHashachar": null,
       "sunrise": "03:44",
       "sofZmanShmaBaalHatanya": "08:03",
-      "chatzos": "12:30",
+      "chatzos": "12:31",
       "sunset": "21:18",
       "tzaisBaalHatanya": "22:19"
     },
@@ -7412,7 +7412,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "13:18",
-      "minchaKetana": "20:58",
+      "minchaKetana": "20:57",
       "maarivFirst": "22:19"
     },
     "zmanim": {
@@ -7420,7 +7420,7 @@
       "sunrise": "03:47",
       "sofZmanShmaBaalHatanya": "08:06",
       "chatzos": "12:32",
-      "sunset": "21:18",
+      "sunset": "21:17",
       "tzaisBaalHatanya": "22:18"
     },
     "special": [
@@ -7657,7 +7657,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "13:18",
-      "minchaKetana": "20:55",
+      "minchaKetana": "20:54",
       "maarivFirst": "22:15"
     },
     "zmanim": {
@@ -7665,7 +7665,7 @@
       "sunrise": "03:52",
       "sofZmanShmaBaalHatanya": "08:09",
       "chatzos": "12:34",
-      "sunset": "21:15",
+      "sunset": "21:14",
       "tzaisBaalHatanya": "22:14"
     },
     "special": [
@@ -7830,7 +7830,7 @@
     },
     "zmanim": {
       "alosHashachar": null,
-      "sunrise": "03:56",
+      "sunrise": "03:57",
       "sofZmanShmaBaalHatanya": "08:11",
       "chatzos": "12:34",
       "sunset": "21:11",
@@ -7909,7 +7909,7 @@
       "alosHashachar": null,
       "sunrise": "03:59",
       "sofZmanShmaBaalHatanya": "08:13",
-      "chatzos": "12:34",
+      "chatzos": "12:35",
       "sunset": "21:09",
       "tzaisBaalHatanya": "22:06"
     },
@@ -8452,7 +8452,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "20:25"
+        "time": "20:24"
       },
       {
         "label": "Конец субботы",
@@ -8460,7 +8460,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "21:25"
+        "time": "21:24"
       },
       {
         "label": "Шахарит в шаббат",
@@ -8496,7 +8496,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "20:25"
+        "time": "20:24"
       },
       {
         "label": "Конец субботы",
@@ -8504,7 +8504,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "21:25"
+        "time": "21:24"
       },
       {
         "label": "Шахарит в шаббат",
@@ -8540,7 +8540,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "20:25"
+        "time": "20:24"
       },
       {
         "label": "Конец субботы",
@@ -8548,7 +8548,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "21:25"
+        "time": "21:24"
       },
       {
         "label": "Шахарит в шаббат",
@@ -8584,7 +8584,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "20:25"
+        "time": "20:24"
       },
       {
         "label": "Конец субботы",
@@ -8592,7 +8592,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "21:25"
+        "time": "21:24"
       },
       {
         "label": "Шахарит в шаббат",
@@ -8628,7 +8628,7 @@
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "20:25"
+        "time": "20:24"
       },
       {
         "label": "Конец субботы",
@@ -8636,7 +8636,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "21:25"
+        "time": "21:24"
       },
       {
         "label": "Шахарит в шаббат",
@@ -8657,7 +8657,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "13:17",
-      "minchaKetana": "20:23",
+      "minchaKetana": "20:22",
       "maarivFirst": "21:33"
     },
     "zmanim": {
@@ -8665,13 +8665,13 @@
       "sunrise": "04:27",
       "sofZmanShmaBaalHatanya": "08:28",
       "chatzos": "12:36",
-      "sunset": "20:43",
+      "sunset": "20:42",
       "tzaisBaalHatanya": "21:32"
     },
     "special": [
       {
         "label": "Зажигание свечей",
-        "time": "20:25"
+        "time": "20:24"
       },
       {
         "label": "Конец субботы",
@@ -8679,7 +8679,7 @@
       },
       {
         "label": "Кабалат шаббат",
-        "time": "21:25"
+        "time": "21:24"
       },
       {
         "label": "Шахарит в шаббат",
@@ -9360,7 +9360,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "13:12",
-      "minchaKetana": "19:47",
+      "minchaKetana": "19:46",
       "maarivFirst": "20:51",
       "maarivLast": "22:00"
     },
@@ -9369,7 +9369,7 @@
       "sunrise": "05:00",
       "sofZmanShmaBaalHatanya": "08:43",
       "chatzos": "12:34",
-      "sunset": "20:07",
+      "sunset": "20:06",
       "tzaisBaalHatanya": "20:50"
     },
     "special": [
@@ -9412,7 +9412,7 @@
       "alosHashachar": "02:30",
       "sunrise": "05:01",
       "sofZmanShmaBaalHatanya": "08:44",
-      "chatzos": "12:34",
+      "chatzos": "12:33",
       "sunset": "20:04",
       "tzaisBaalHatanya": "20:47"
     },
@@ -9911,7 +9911,7 @@
       "alosHashachar": "03:13",
       "sunrise": "05:25",
       "sofZmanShmaBaalHatanya": "08:54",
-      "chatzos": "12:31",
+      "chatzos": "12:30",
       "sunset": "19:35",
       "tzaisBaalHatanya": "20:15"
     },
@@ -10799,7 +10799,7 @@
       "alosHashachar": "04:11",
       "sunrise": "06:05",
       "sofZmanShmaBaalHatanya": "09:11",
-      "chatzos": "12:24",
+      "chatzos": "12:23",
       "sunset": "18:40",
       "tzaisBaalHatanya": "19:17"
     },
@@ -10910,7 +10910,7 @@
       "alosHashachar": "04:18",
       "sunrise": "06:11",
       "sofZmanShmaBaalHatanya": "09:14",
-      "chatzos": "12:23",
+      "chatzos": "12:22",
       "sunset": "18:32",
       "tzaisBaalHatanya": "19:09"
     },
@@ -11443,7 +11443,7 @@
       "alosHashachar": "04:51",
       "sunrise": "06:41",
       "sofZmanShmaBaalHatanya": "09:26",
-      "chatzos": "12:18",
+      "chatzos": "12:17",
       "sunset": "17:53",
       "tzaisBaalHatanya": "18:30"
     },
@@ -11537,7 +11537,7 @@
       "alosHashachar": "04:57",
       "sunrise": "06:46",
       "sofZmanShmaBaalHatanya": "09:29",
-      "chatzos": "12:17",
+      "chatzos": "12:16",
       "sunset": "17:45",
       "tzaisBaalHatanya": "18:22"
     },
@@ -11679,7 +11679,7 @@
       "alosHashachar": "05:05",
       "sunrise": "06:55",
       "sofZmanShmaBaalHatanya": "09:32",
-      "chatzos": "12:16",
+      "chatzos": "12:15",
       "sunset": "17:35",
       "tzaisBaalHatanya": "18:12"
     },
@@ -11900,7 +11900,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "12:41",
-      "minchaKetana": "17:00",
+      "minchaKetana": "17:01",
       "maarivFirst": "17:59",
       "maarivMiddle": "20:00",
       "maarivLast": "22:00"
@@ -11910,7 +11910,7 @@
       "sunrise": "07:07",
       "sofZmanShmaBaalHatanya": "09:37",
       "chatzos": "12:14",
-      "sunset": "17:20",
+      "sunset": "17:21",
       "tzaisBaalHatanya": "17:58"
     },
     "special": [
@@ -12072,7 +12072,7 @@
       "alosHashachar": "05:25",
       "sunrise": "07:15",
       "sofZmanShmaBaalHatanya": "09:41",
-      "chatzos": "12:14",
+      "chatzos": "12:13",
       "sunset": "17:11",
       "tzaisBaalHatanya": "17:49"
     },
@@ -12451,7 +12451,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "12:37",
-      "minchaKetana": "16:30",
+      "minchaKetana": "16:31",
       "maarivFirst": "17:31",
       "maarivMiddle": "20:00",
       "maarivLast": "22:00"
@@ -12461,7 +12461,7 @@
       "sunrise": "07:34",
       "sofZmanShmaBaalHatanya": "09:50",
       "chatzos": "12:13",
-      "sunset": "16:50",
+      "sunset": "16:51",
       "tzaisBaalHatanya": "17:30"
     },
     "special": [
@@ -13056,7 +13056,7 @@
       "alosHashachar": "06:06",
       "sunrise": "08:03",
       "sofZmanShmaBaalHatanya": "10:05",
-      "chatzos": "12:13",
+      "chatzos": "12:14",
       "sunset": "16:23",
       "tzaisBaalHatanya": "17:05"
     },
@@ -13265,7 +13265,7 @@
       "alosHashachar": "06:14",
       "sunrise": "08:13",
       "sofZmanShmaBaalHatanya": "10:11",
-      "chatzos": "12:14",
+      "chatzos": "12:15",
       "sunset": "16:15",
       "tzaisBaalHatanya": "16:58"
     },
@@ -13445,7 +13445,7 @@
       "alosHashachar": "06:20",
       "sunrise": "08:21",
       "sofZmanShmaBaalHatanya": "10:15",
-      "chatzos": "12:15",
+      "chatzos": "12:16",
       "sunset": "16:10",
       "tzaisBaalHatanya": "16:53"
     },
@@ -13698,7 +13698,7 @@
       "alosHashachar": "06:29",
       "sunrise": "08:32",
       "sofZmanShmaBaalHatanya": "10:21",
-      "chatzos": "12:17",
+      "chatzos": "12:18",
       "sunset": "16:03",
       "tzaisBaalHatanya": "16:47"
     },
@@ -13825,7 +13825,7 @@
       "alosHashachar": "06:33",
       "sunrise": "08:37",
       "sofZmanShmaBaalHatanya": "10:24",
-      "chatzos": "12:18",
+      "chatzos": "12:19",
       "sunset": "16:00",
       "tzaisBaalHatanya": "16:45"
     },
@@ -14041,7 +14041,7 @@
       "alosHashachar": "06:39",
       "sunrise": "08:44",
       "sofZmanShmaBaalHatanya": "10:29",
-      "chatzos": "12:20",
+      "chatzos": "12:21",
       "sunset": "15:57",
       "tzaisBaalHatanya": "16:43"
     },
@@ -14082,7 +14082,7 @@
     },
     "zmanim": {
       "alosHashachar": "06:40",
-      "sunrise": "08:46",
+      "sunrise": "08:45",
       "sofZmanShmaBaalHatanya": "10:30",
       "chatzos": "12:21",
       "sunset": "15:57",
@@ -14123,7 +14123,7 @@
       "alosHashachar": "06:41",
       "sunrise": "08:47",
       "sofZmanShmaBaalHatanya": "10:31",
-      "chatzos": "12:21",
+      "chatzos": "12:22",
       "sunset": "15:56",
       "tzaisBaalHatanya": "16:42"
     },
@@ -14204,7 +14204,7 @@
       "alosHashachar": "06:43",
       "sunrise": "08:49",
       "sofZmanShmaBaalHatanya": "10:32",
-      "chatzos": "12:22",
+      "chatzos": "12:23",
       "sunset": "15:56",
       "tzaisBaalHatanya": "16:42"
     },
@@ -14240,7 +14240,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "12:42",
-      "minchaKetana": "15:35",
+      "minchaKetana": "15:36",
       "maarivFirst": "16:43",
       "maarivMiddle": "20:00",
       "maarivLast": "22:00"
@@ -14250,7 +14250,7 @@
       "sunrise": "08:50",
       "sofZmanShmaBaalHatanya": "10:33",
       "chatzos": "12:23",
-      "sunset": "15:55",
+      "sunset": "15:56",
       "tzaisBaalHatanya": "16:42"
     },
     "special": [
@@ -14882,7 +14882,7 @@
       "shacharit4": "10:00",
       "shacharit5": "11:00",
       "minchaGedola": "12:50",
-      "minchaKetana": "15:41",
+      "minchaKetana": "15:42",
       "maarivFirst": "16:49",
       "maarivMiddle": "20:00",
       "maarivLast": "22:00"
@@ -14892,7 +14892,7 @@
       "sunrise": "08:59",
       "sofZmanShmaBaalHatanya": "10:41",
       "chatzos": "12:30",
-      "sunset": "16:01",
+      "sunset": "16:02",
       "tzaisBaalHatanya": "16:48"
     },
     "special": [

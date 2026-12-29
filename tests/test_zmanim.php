@@ -35,7 +35,13 @@ foreach (['2027-03-20', '2027-06-21', '2027-09-23', '2027-12-22'] as $value) {
     $zmanim = getDailyZmanim($date);
     check(array_keys($zmanim), $keys, 'Keys ' . $value);
     foreach ($keys as $key) {
-        $expected = $calendar->$key;
+        $method = match ($key) {
+            'alosHashachar' => 'getAlos16Point1Degrees',
+            'chatzos' => 'getChatzosHayom',
+            'tzais' => 'getTzaisGeonim8Point5Degrees',
+            default => 'get' . ucfirst($key),
+        };
+        $expected = $calendar->$method();
         $actual = $zmanim[$key];
         check($actual?->format('Y-m-d H:i:s.u e'), $expected?->format('Y-m-d H:i:s.u e'), $value . ' ' . $key);
     }
