@@ -1,7 +1,10 @@
 <?php
 
-function formatTime(array | DateTimeInterface $time): string
+function formatTime(array | DateTimeInterface | null $time): ?string
 {
+    if ($time === null) {
+        return null;
+    }
     if ($time instanceof DateTimeInterface) {
         return $time->format('H:i');
     }
