@@ -1,7 +1,7 @@
 name: Calendar date integration
 on:
   push:
-    branches: [master, feature/calendar-modernization]
+    branches: [master, feature/calendar-modernization, feature/php-zmanim-v4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
           tools: composer:v2
           # JIT is unnecessary for HTTP tests and conflicts with runner extensions.
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
-      - run: composer install --no-interaction --prefer-dist
+      - run: env COMPOSER=composer-web.json composer install --no-interaction --prefer-dist
       - name: Install independent calendar oracle
         run: python3 -m pip install --user pyluach==2.3.0
       - name: Compare calendar against PyLuach

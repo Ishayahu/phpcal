@@ -1,0 +1,34 @@
+name: Web dependency migration
+on:
+  push:
+    branches: [feature/php-zmanim-v4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: calendar, bcmath, mbstring
+          tools: composer:v2
+      - name: Resolve web dependencies
+        run: |
+          export COMPOSER=composer-web.json
+          composer install --no-interaction --prefer-dist
+          composer show
+          composer outdated || true
+      - name: Print lock for review
+        run: cat composer-web.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-lock
+          path: composer-web.lock
+      - name: Inspect upstream API
+        run: |
+          find vendor-web/zachweix/php-zmanim -maxdepth 3 -type f
+          grep -R -nE 'function (__construct|.*(Sunrise|Sunset|AlosHashachar|SofZmanShmaBaalHatanya|Chatzos|MinchaGedolaBaalHatanya|TzaisBaalHatanya|CandleLighting|Tzais))\(' vendor-web/zachweix/php-zmanim/src || true
+          php -d error_reporting=-1 -d display_errors=1 index.php > /tmp/calendar.html

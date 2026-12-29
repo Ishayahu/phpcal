@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../vendor-web/autoload.php';
 require_once __DIR__ . '/../torah.inc';
 require_once __DIR__ . '/../app/calendar.php';
 require_once __DIR__ . '/../app/zmanim.php';

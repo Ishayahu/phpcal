@@ -47,7 +47,7 @@ foreach ($cases as [$value, $lightingDate, $afterTzais, $endDate]) {
         checkTransition($lightingTime, null, "$value no lighting");
     } else {
         $reference = getZmanimCalendar(new DateTimeImmutable($lightingDate, $tz));
-        $expected = $afterTzais ? roundTimeUp($reference->tzais) : roundTimeDown($reference->candleLighting);
+        $expected = $afterTzais ? roundTimeUp($reference->getTzaisGeonim8Point5Degrees()) : roundTimeDown($reference->getCandleLighting());
         checkTransition($lightingTime['date']->format('Y-m-d'), $lightingDate, "$value calculated lighting date");
         checkTransition($lightingTime['time'], $expected, "$value lighting time");
     }
@@ -55,7 +55,7 @@ foreach ($cases as [$value, $lightingDate, $afterTzais, $endDate]) {
     $expectedEnd = null;
     if ($endDate !== null) {
         $reference = getZmanimCalendar(new DateTimeImmutable($endDate, $tz));
-        $expectedEnd = roundTimeUp($reference->tzais);
+        $expectedEnd = roundTimeUp($reference->getTzaisGeonim8Point5Degrees());
     }
     checkTransition(getKodeshEndTime($end), $expectedEnd, "$value end time");
 }
