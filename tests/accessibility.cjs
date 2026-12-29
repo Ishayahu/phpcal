@@ -9,7 +9,8 @@ const fs = require('node:fs');
   const findings = [];
   try {
     for (const theme of ['classic','modern']) for (const lang of ['ru','he','en']) for (const width of [320,1280]) {
-      const page = await browser.newPage({viewport:{width,height:900}});
+      const context = await browser.newContext({viewport:{width,height:900}});
+      const page = await context.newPage();
       for (const date of ['2027-01-01','2027-04-22',new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow'}).format(new Date())]) {
         const url = 'http://127.0.0.1:8000/index.php?date='+date+'&lang='+lang+'&theme='+theme;
         const response = await page.goto(url);
@@ -33,7 +34,7 @@ const fs = require('node:fs');
         if(!validation.valid || axe.violations.length) findings.push({theme,lang,width,date,html:validation.results.flatMap(r=>r.messages),axe:axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
         console.log(theme,lang,width,date,'HTML',validation.valid,'axe',axe.violations.map(v=>v.id).join(',')||'OK');
       }
-      await page.close();
+      await context.close();
     }
   } finally { await browser.close(); fs.writeFileSync('accessibility-report.json',JSON.stringify(findings,null,2)); }
   assert.equal(findings.length,0,'Accessibility findings: see report artifact');
