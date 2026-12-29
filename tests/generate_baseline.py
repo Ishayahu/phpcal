@@ -14,27 +14,27 @@ def clean(value):
 
 def extract(html, day):
     html = re.sub(r"<!--.*?-->", "", html, flags=re.S)
-    header = html.split('id="subheader"', 1)[1].split('id="mainBlock"', 1)[0]
-    dates = re.findall(r'<div class="col-3 date">\s*<div[^>]*>(.*?)</div>', header, re.S)
-    parsha = re.search(r'<div class="parsha">\s*<span[^>]*>(.*?)</span>', header, re.S)
-    assert len(dates) == 2 and parsha, day
-    main = html.split('id="mainBlock"', 1)[1].split('<div class="ads">', 1)[0]
-    cards = re.findall(r'<div([^>]*class="white"[^>]*)>\s*<div class="leftside-title">(.*?)</div>\s*<div class="leftside-time"\s*>(.*?)</div>', main, re.S)
-    prayers, zmanim, special = {}, {}, []
-    for attrs, label, value in cards:
-        ident = re.search(r"""id=['"]([^'"]+)['"]""", attrs)
-        value = clean(value)
-        assert re.fullmatch(r"(?:\d{1,2}:\d{2}|--:--|---)", value), (day, value)
-        if ident:
-            key = ident.group(1)
-            target = zmanim if key in {"alot", "netz", "shma", "hatzot", "shkia", "zeit"} else prayers
-            assert key not in target, (day, key)
-            target[key] = value
-        else:
-            special.append({"label": clean(label), "time": value})
-    assert len(zmanim) == 6 and len(prayers) >= 9 and special, (day, prayers, zmanim, special)
+    header = html.split('<header>', 1)[1].split('</header>', 1)[0]
+    dates = re.search(r'<time datetime="\d{4}-\d{2}-\d{2}">(.*?)</time>\s*—\s*(.*?)</p>', header, re.S)
+    parsha = re.search(r'<p>Недельная глава:\s*(.*?)</p>', header, re.S)
+    assert dates and parsha, day
+    def section(name):
+        match = re.search(r'<section id="' + name + r'">(.*?)</section>', html, re.S)
+        return match.group(1) if match else ""
+    def times(name):
+        result = {}
+        for key, body in re.findall(r'<tr id="([^"]+)"[^>]*>(.*?)</tr>', section(name), re.S):
+            value = re.search(r'<time datetime="(\d{2}:\d{2})">', body)
+            assert value and key not in result, (day, key)
+            result[key] = value.group(1)
+        return result
+    prayers, zmanim = times("prayers"), times("zmanim")
+    special = []
+    for label, value in re.findall(r'<th scope="row">(.*?)</th>\s*<td><time datetime="[^"]+">(.*?)</time></td>', section("holy"), re.S):
+        special.append({"label": clean(label), "time": clean(value)})
+    assert len(zmanim) == 6 and prayers, (day, prayers, zmanim)
     return {"date": day.isoformat(), "weekday": (day.weekday()+1)%7,
-            "civil_date": clean(dates[1]), "jewish_date": clean(dates[0]),
+            "civil_date": clean(dates.group(1)), "jewish_date": clean(dates.group(2)),
             "parsha": clean(parsha.group(1)), "prayers": prayers,
             "zmanim": zmanim, "special": special}
 
