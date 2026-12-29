@@ -3,6 +3,8 @@
 function getLocalization($lang): array
 {
     $localisation_ru = array(
+        'Classic theme' => 'Классическая',
+        'Modern theme' => 'Современная',
         'Molad parts' => 'халаким',
         'torahReadings' => [
             0 => 'Брейшит',
@@ -169,6 +171,8 @@ function getLocalization($lang): array
         'Dedic' => 'В память р. Исроэль Рэфоэля сына р. Арье Зеева',
     );
     $localisation_he = array(
+        'Classic theme' => 'קלאסית',
+        'Modern theme' => 'מודרנית',
         'Molad parts' => 'חלקים',
         'torahReadings' => [
             0 => 'בראשית',
@@ -336,6 +340,8 @@ function getLocalization($lang): array
 
     );
     $localisation_en = array(
+        'Classic theme' => 'Classic',
+        'Modern theme' => 'Modern',
         'Molad parts' => 'parts',
         'torahReadings' => [
             0 => 'Bereshit',
