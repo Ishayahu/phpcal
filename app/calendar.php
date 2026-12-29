@@ -197,6 +197,27 @@ function getShabbatReadingTitle(array $date): string
     return getTorahSections($date['month'], $day, $date['year']);
 }
 
+// Keep identifiers independent of presentation for the multilingual template.
+function getShabbatReadingIds(array $date): array
+{
+    $day = $date['day'];
+    $month = $date['monthName'];
+    if ($month === 'Tishri') {
+        if ($day === 1 || $day === 2) return [70];
+        if ($day === 10) return [73];
+        if ($day === 15 || $day === 16) return [74];
+        if ($day >= 17 && $day <= 21) return [84];
+        if ($day === 22) return [85];
+        if ($day === 23) return [53];
+    }
+    if ($month === 'Nisan') {
+        if ($day === 15 || $day === 16 || $day === 21 || $day === 22) return [89];
+        if ($day >= 17 && $day <= 20) return [90];
+    }
+    if ($month === 'Sivan' && ($day === 6 || $day === 7)) return [94];
+    return getTorahSectionIds($date['month'], $day, $date['year']);
+}
+
 function getCalendarData(DateTimeImmutable $date): array
 {
     $weekday = (int) $date->format('w');
@@ -224,6 +245,7 @@ function getCalendarData(DateTimeImmutable $date): array
         'nextJewishDate' => getJewishDate($nextDate),
         'shabbatJewishDate' => $shabbatJewishDate,
         'torahSections' => getShabbatReadingTitle($shabbatJewishDate),
+        'torahReadingIds' => getShabbatReadingIds($shabbatJewishDate),
         'pirkeiAvot' => getPirkeiAvotChapters($date),
     ];
 }
