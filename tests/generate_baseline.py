@@ -25,8 +25,10 @@ def extract(html, day):
         result = {}
         for key, body in re.findall(r'<tr id="([^"]+)"[^>]*>(.*?)</tr>', section(name), re.S):
             value = re.search(r'<time datetime="(\d{2}:\d{2})">', body)
-            assert value and key not in result, (day, key)
-            result[key] = value.group(1)
+            assert key not in result, (day, key)
+            if value is None:
+                assert name == "zmanim" and re.search(r"<td>\s*—\s*</td>", body), (day, key, body)
+            result[key] = value.group(1) if value else None
         return result
     prayers, zmanim = times("prayers"), times("zmanim")
     special = []
