@@ -16,3 +16,10 @@ body.accessible {color:#111;background:#fff;font-size:18px;line-height:1.6}
 .accessible main section h2 {font-size:1.15rem}
 .accessible [data-track-time].past th {text-decoration:line-through}
 .accessible #prayers[data-today] tr:not(.past):not(tr:not(.past) ~ tr) {outline:2px solid #12365f;outline-offset:-2px}
+
+/* Allow controls and long localized labels to wrap at enlarged text sizes. */
+.accessible header,.accessible nav,.accessible nav form,.accessible .preferences {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.accessible a,.accessible button,.accessible input {max-width:100%;white-space:normal;overflow-wrap:anywhere;min-inline-size:44px}
+.accessible nav form {width:100%}
+.accessible header h1,.accessible header p,.accessible footer {overflow-wrap:anywhere}
+.accessible nav a,.accessible .preferences a {display:inline-block;text-align:center}
