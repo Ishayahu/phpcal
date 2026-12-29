@@ -20,7 +20,13 @@ try {
 }
 $localNames = getLocalization(resolveLanguage($_GET, $_SERVER));
 $lang = $localNames['language'];
-$theme = ($_GET['theme'] ?? '') === 'classic' ? 'classic' : 'modern';
+$theme = in_array($_GET['theme'] ?? '', ['classic', 'modern', 'accessible'], true) ? $_GET['theme'] : 'modern';
+$baseTheme = $theme === 'classic' ? 'classic' : 'modern';
+$accessLabels = [
+    'ru' => ['Доступная версия', 'Перенести ссылку вниз', 'Вернуть ссылку наверх'],
+    'he' => ['גרסה נגישה', 'העברת הקישור לתחתית', 'החזרת הקישור לראש הדף'],
+    'en' => ['Accessible version', 'Move link to footer', 'Move link to top'],
+][$lang];
 
 // Calendar, astronomical times, prayer schedule and liturgy
 $calendar = getCalendarData($date);
@@ -96,13 +102,23 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MJCC — <?= $escape($localNames['Prayers']) ?></title>
-    <link rel="stylesheet" href="css/<?= $theme ?>.css?v=<?= hash_file('sha256', __DIR__ . '/css/' . $theme . '.css') ?>">
+    <link rel="stylesheet" href="css/<?= $baseTheme ?>.css?v=<?= hash_file('sha256', __DIR__ . '/css/' . $baseTheme . '.css') ?>">
+    <link rel="stylesheet" href="css/access-switch.css?v=<?= hash_file('sha256', __DIR__ . '/css/access-switch.css') ?>">
+    <?php if ($theme === 'accessible'): ?>
+        <link rel="stylesheet" href="css/accessible.css?v=<?= hash_file('sha256', __DIR__ . '/css/accessible.css') ?>">
+    <?php endif; ?>
     <script src="js/common.js?v=<?= hash_file('sha256', __DIR__ . '/js/common.js') ?>" defer></script>
-    <?php if ($theme === 'modern'): ?>
+    <?php if ($theme !== 'classic'): ?>
         <script src="js/modern.js?v=<?= hash_file('sha256', __DIR__ . '/js/modern.js') ?>" defer></script>
     <?php endif; ?>
 </head>
-<body data-theme="<?= $escape($theme) ?>" class="<?= $escape($theme) ?>" data-date="<?= $escape($date->format('Y-m-d')) ?>" data-today="<?= $isToday ? '1' : '0' ?>">
+<body data-theme="<?= $escape($theme) ?>" class="<?= $escape($baseTheme . ($theme === 'accessible' ? ' accessible' : '')) ?>" data-date="<?= $escape($date->format('Y-m-d')) ?>" data-today="<?= $isToday ? '1' : '0' ?>">
+<?php if ($theme !== 'accessible'): ?>
+<div id="access-switch">
+    <a data-preference="theme" data-value="accessible" href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $lang, 'theme' => 'accessible'])) ?>"><?= $escape($accessLabels[0]) ?></a>
+    <button type="button" hidden data-down="<?= $escape($accessLabels[1]) ?>" data-up="<?= $escape($accessLabels[2]) ?>" aria-label="<?= $escape($accessLabels[1]) ?>">×</button>
+</div>
+<?php endif; ?>
 <header>
     <h1><?= $escape($localNames['Synagogue title']) ?></h1>
     <nav aria-label="<?= $escape($localNames['Date']) ?>">
@@ -185,7 +201,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     </section>
     <?php endif; ?>
     <?php foreach (['daytime' => 'Daytime insertions', 'evening' => 'Evening insertions'] as $key => $heading): ?>
-        <section id="<?= $escape($key) ?>"<?= $theme === 'modern' && $isToday && (($key === 'daytime') === ($schedule['maarivFirst'] !== null && $now->format('H:i') >= formatTime($schedule['maarivFirst']))) ? ' class="past"' : '' ?>>
+        <section id="<?= $escape($key) ?>"<?= $theme !== 'classic' && $isToday && (($key === 'daytime') === ($schedule['maarivFirst'] !== null && $now->format('H:i') >= formatTime($schedule['maarivFirst']))) ? ' class="past"' : '' ?>>
             <h2><?= $escape($localNames[$heading]) ?></h2>
             <ul>
                 <?php foreach ($insertions[$key] as $label): ?>
