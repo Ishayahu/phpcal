@@ -60,7 +60,11 @@ $zmanimLabels = [
 ];
 $holyEvents = [];
 if ($lighting !== null) {
-    $holyEvents[] = ['Next candle lighting', $lighting['date'], $lighting['time']];
+    $nextDay = $lighting['date']->modify('+1 day');
+    $ordinaryShabbatLighting = $lighting['date']->format('w') === '5'
+        && !getHolidayFlags(getJewishDate($nextDay), 6)['isYomTov']
+        && !getHolidayFlags(getJewishDate($lighting['date']), 5)['isYomTov'];
+    $holyEvents[] = [$ordinaryShabbatLighting ? 'Candle lighting' : 'Next candle lighting', $lighting['date'], $lighting['time']];
 }
 if ($endDate !== null) {
     $endHolidays = getHolidayFlags(getJewishDate($endDate), (int) $endDate->format('w'));
