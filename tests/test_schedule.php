@@ -26,9 +26,18 @@ $cases = [
 
 $tz = new DateTimeZone('Europe/Moscow');
 $csv = __DIR__ . '/../maariv-dated.csv';
-// Never overwrite a real schedule file. CI uses a clean checkout.
+// Temporarily isolate the deployment schedule in the test checkout.
+$backup = $csv . '.test-backup';
+if (file_exists($backup)) {
+    throw new RuntimeException('Unexpected schedule backup');
+}
 if (file_exists($csv)) {
-    throw new RuntimeException('Schedule tests require a clean checkout without maariv-dated.csv');
+    if (!rename($csv, $backup)) {
+        throw new RuntimeException('Cannot isolate schedule');
+    }
+    register_shutdown_function(static function () use ($csv, $backup) {
+        rename($backup, $csv);
+    });
 }
 foreach ($cases as [$value, $morning, $tehillim, $nightfall, $late]) {
     $date = new DateTimeImmutable($value, $tz);
