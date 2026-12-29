@@ -23,6 +23,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - name: Generate twice and compare
         run: |
+          cp tests/fixtures/schedules/*-dated.csv .
           php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
