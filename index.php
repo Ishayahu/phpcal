@@ -96,9 +96,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MJCC — <?= $escape($localNames['Prayers']) ?></title>
-    <?php if ($theme === 'classic'): ?>
-        <link rel="stylesheet" href="css/classic.css?v=<?= hash_file('sha256', __DIR__ . '/css/classic.css') ?>">
-    <?php endif; ?>
+    <link rel="stylesheet" href="css/<?= $theme ?>.css?v=<?= hash_file('sha256', __DIR__ . '/css/' . $theme . '.css') ?>">
 </head>
 <body class="<?= $escape($theme) ?>">
 <header>
@@ -126,7 +124,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <?php endif; ?>
 </header>
 <main>
-    <section id="prayers">
+    <section id="prayers"<?= $isToday ? ' data-today' : '' ?>>
         <h2><?= $escape($localNames['Prayers']) ?></h2>
         <table>
             <tbody>
