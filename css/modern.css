@@ -34,8 +34,7 @@ body.modern {
 .modern td { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
 .modern .past { color: #626e7c; }
 .modern .past s { text-decoration: none; }
-.modern #prayers:has(.past) tr.past + tr:not(.past),
-.modern #prayers:not(:has(.past)):has([data-today]) tr:first-child { background: #e8eff8; }
+.modern #prayers[data-today] tr:not(.past):not(tr:not(.past) ~ tr) { background: #e8eff8; }
 .modern ul { margin: 0; padding-inline-start: 1.2em; }
 .modern footer { text-align: center; font-size: .875rem; }
 @container (max-width: 540px) {
@@ -71,3 +70,5 @@ body.modern { background: #fff; }
 @container (min-width: 541px) and (max-width: 849px) {
     .modern #prayers tr, .modern #zmanim tr, .modern #holy tr { display: flex; align-items: center; justify-content: space-between; }
 }
+
+.modern #daytime.past h2, .modern #evening.past h2 { background: #edf0f3; color: #626e7c; }
