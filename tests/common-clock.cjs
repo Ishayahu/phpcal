@@ -3,6 +3,12 @@ const assert = require('node:assert/strict');
 (async () => {
   for (const engine of [chromium, firefox, webkit]) {
     const browser = await engine.launch();
+    const parentServer = require('node:http').createServer((req, res) => {
+      const theme = new URL(req.url, 'http://127.0.0.1:8001').searchParams.get('theme') === 'classic' ? 'classic' : 'modern';
+      res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
+      res.end('<iframe title="Calendar" style="width:320px;height:760px;border:0" src="http://127.0.0.1:8000/index.php?date=2027-01-01&lang=he&theme='+theme+'"></iframe>');
+    });
+    await new Promise(resolve => parentServer.listen(8001, '127.0.0.1', resolve));
     try {
       for (const theme of ['classic', 'modern']) {
         const page = await browser.newPage({timezoneId: 'America/New_York'});
@@ -79,10 +85,10 @@ const assert = require('node:assert/strict');
       // Separate origin parent, narrow iframe, both themes and RTL.
       for (const theme of ['classic','modern']) {
         const embedded = await browser.newPage({viewport:{width:390,height:844}});
-        await embedded.route('http://127.0.0.1:8001/', route => route.fulfill({contentType:'text/html',body:'<iframe title="Calendar" style="width:320px;height:760px;border:0" src="http://127.0.0.1:8000/index.php?date=2027-01-01&lang=he&theme='+theme+'"></iframe>'}));
+        const parentUrl = 'http://127.0.0.1:8001/?theme='+theme;
         embedded.on('console', msg => { if (msg.type() === 'error') console.log(engine.name(), theme, msg.text()); });
         embedded.on('requestfailed', req => console.log(engine.name(), theme, req.url(), req.failure()));
-        await embedded.goto('http://127.0.0.1:8001/');
+        await embedded.goto(parentUrl);
         const frame = embedded.frameLocator('iframe');
         await frame.locator('#prayers').waitFor();
         assert.equal(await frame.locator('html').getAttribute('dir'),'rtl');
@@ -90,7 +96,7 @@ const assert = require('node:assert/strict');
         assert.ok(await frame.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth+1), 'iframe horizontal overflow: '+theme);
         await frame.locator('a[data-preference="lang"][data-value="en"]').click();
         await frame.locator('html[lang="en"]').waitFor();
-        assert.equal(embedded.url(),'http://127.0.0.1:8001/');
+        assert.equal(embedded.url(),parentUrl);
         await embedded.close();
       }
       const preferences = await browser.newPage();
@@ -119,6 +125,6 @@ const assert = require('node:assert/strict');
       assert.equal(await noJS.locator('html').getAttribute('lang'), 'en');
       await noJS.close();
       console.log(engine.name(), 'preferences OK');
-    } finally { await browser.close(); }
+    } finally { await browser.close(); await new Promise(resolve => parentServer.close(resolve)); }
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
