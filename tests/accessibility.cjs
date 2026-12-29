@@ -48,9 +48,10 @@ const fs = require('node:fs');
         const aaa = await new AxeBuilder({page}).withRules(['color-contrast-enhanced']).analyze();
         axe.violations.push(...aaa.violations);
         // Reflow and user text spacing, WCAG 1.4.4, 1.4.10, 1.4.12.
-        for (const mode of ['normal','large-text','text-spacing']) {
+        for (const mode of ['normal','large-text','stress-400','text-spacing']) {
           const style = await page.addStyleTag({content: mode==='large-text'
-            ? 'html {font-size:200%!important} body.accessible {font-size:2.25rem!important}'
+            ? 'html {font-size:200%!important} body.accessible {font-size:1.125rem!important}'
+            : mode==='stress-400' ? 'html {font-size:200%!important} body.accessible {font-size:2.25rem!important}'
             : mode==='text-spacing' ? '* {line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p {margin-bottom:2em!important}' : '/* unchanged */'});
           const overflow = await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth, offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,id:e.id,cls:e.className,text:e.textContent.slice(0,90),left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right,scroll:e.scrollWidth,client:e.clientWidth})).filter(e=>e.right>innerWidth+1||e.left< -1||(e.client>0&&e.scroll>e.client+2)).slice(0,25)}));
           if(overflow.scroll>overflow.width+1) findings.push({theme,lang,width,date,mode,overflow});
@@ -58,6 +59,19 @@ const fs = require('node:fs');
         }
         const undersized = await page.locator('a[href],button,input:not([type=hidden])').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).filter(n=>{const r=n.getBoundingClientRect();return r.width<44||r.height<44}).map(n=>n.outerHTML));
         if(undersized.length) findings.push({theme,lang,width,date,undersized});
+        assert.equal(await page.locator('html').getAttribute('lang'),lang);
+        assert.equal(await page.locator('html').getAttribute('dir'),lang==='he'?'rtl':'ltr');
+        assert.equal(await page.getByRole('main').count(),1);
+        assert.equal(await page.getByRole('heading',{level:1}).count(),1);
+        assert.equal(await page.locator('label[for=date]').count(),1);
+        for(const table of await page.locator('main table').all()){
+          const tree=await table.ariaSnapshot();
+          assert.match(tree,/table/);
+          assert.match(tree,/rowheader/);
+          assert.match(tree,/cell/);
+          assert.equal(await table.locator('tr:not(:has(th[scope=row]))').count(),0);
+        }
+        const order=await page.locator('a[href], input:not([type=hidden]), button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>n.outerHTML));
         const keyboard = await page.locator('a[href], input:not([type=hidden]), button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).length);
         await page.evaluate(()=>document.activeElement.blur());
         const visited = new Set();
@@ -65,6 +79,7 @@ const fs = require('node:fs');
           await page.keyboard.press('Tab');
           const focus = await page.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e),r=e.getBoundingClientRect();return {key:e.outerHTML,visible:r.width>0&&r.height>0,outline:s.outlineStyle,outlineWidth:parseFloat(s.outlineWidth),unobscured:[ [r.left+1,r.top+1],[r.right-1,r.bottom-1],[r.left+r.width/2,r.top+r.height/2] ].every(([x,y])=>{const hit=document.elementFromPoint(x,y);return hit===e||e.contains(hit);})};});
           visited.add(focus.key);
+          if(focus.key!==order[i]) findings.push({theme,lang,width,date,keyboard:{expected:order[i],actual:focus.key}});
           if(!focus.visible || focus.outline==='none' || focus.outlineWidth<2 || !focus.unobscured) findings.push({theme,lang,width,date,keyboard:focus});
         }
         if(visited.size!==keyboard) findings.push({theme,lang,width,date,keyboardCount:{expected:keyboard,actual:visited.size}});
