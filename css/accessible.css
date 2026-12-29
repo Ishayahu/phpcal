@@ -23,3 +23,6 @@ body.accessible {color:#111;background:#fff;font-size:18px;line-height:1.6}
 .accessible nav form {width:100%}
 .accessible header h1,.accessible header p,.accessible footer {overflow-wrap:anywhere}
 .accessible nav a,.accessible .preferences a {display:inline-block;text-align:center}
+
+.accessible main ul {padding-inline-start:24px;min-width:0;overflow-wrap:anywhere}
+.accessible main li {min-width:0;overflow-wrap:anywhere}
