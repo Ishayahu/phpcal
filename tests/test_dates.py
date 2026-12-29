@@ -6,7 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 BASE_URL = "http://127.0.0.1:8000/index.php"
-MONTHS = "Января Февраля Марта Апреля Мая Июня Июля Августа Сентября Октября Ноября Декабря".split()
+MONTHS = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
 
 
 class DateTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class DateTests(unittest.TestCase):
             with urlopen(req, timeout=15) as response:
                 html = response.read().decode("utf-8")
             # Compare the rendered schedule, excluding clock-dependent scripts.
-            return html.split('id="mainBlock"', 1)[1].split('</body>', 1)[0].split('<script', 1)[0]
+            return html.split('<main>', 1)[1].split('</main>', 1)[0]
 
         russian = page("lang=ru")
         for query, language in [
@@ -40,10 +40,10 @@ class DateTests(unittest.TestCase):
 
     def assert_date(self, html, expected):
         # Restrict the assertion to the civil-date header, not incidental text.
-        header = html.split('id="subheader"', 1)[1].split('id="mainBlock"', 1)[0]
-        dates = re.findall(r'<div class="col-3 date">\s*<div[^>]*>\s*([^<]+)', header)
-        self.assertEqual(len(dates), 2)
-        self.assertEqual(" ".join(dates[-1].split()), expected)
+        header = html.split('<header>', 1)[1].split('</header>', 1)[0]
+        dates = re.findall(r'<time datetime="\d{4}-\d{2}-\d{2}">([^<]+)</time>', header)
+        self.assertEqual(len(dates), 1)
+        self.assertEqual(" ".join(dates[0].split()), expected)
         self.assertIn("</html>", html.lower())
 
     def test_today(self):
@@ -52,11 +52,11 @@ class DateTests(unittest.TestCase):
 
     def test_selected_date(self):
         cases = {
-            "2027-01-15": "15 Января 2027",
-            "2026-12-31": "31 Декабря 2026",
-            "2027-01-01": "1 Января 2027",
-            "2028-02-29": "29 Февраля 2028",
-            "2027-2-1": "1 Февраля 2027",
+            "2027-01-15": "15 января 2027",
+            "2026-12-31": "31 декабря 2026",
+            "2027-01-01": "1 января 2027",
+            "2028-02-29": "29 февраля 2028",
+            "2027-2-1": "1 февраля 2027",
         }
         for date, expected in cases.items():
             with self.subTest(date=date):
