@@ -40,7 +40,7 @@ body.classic {
 .classic main {
     display: grid;
     grid-template-columns: repeat(2,minmax(0,1fr));
-    grid-template-areas: "prayers zmanim" "prayers holy" "daytime evening" "lessons lessons";
+    grid-template-areas: "prayers zmanim" "prayers holy" "daytime daytime" "lessons lessons";
     gap: 10px;
     align-items: start;
 }
@@ -48,7 +48,7 @@ body.classic {
 .classic #zmanim { grid-area: zmanim; }
 .classic #holy { grid-area: holy; }
 .classic #daytime { grid-area: daytime; }
-.classic #evening { grid-area: evening; }
+.classic #evening { display: none; }
 .classic #lessons { grid-area: lessons; }
 .classic main h2 { font-size: 18px; text-align: center; margin: 5px 0; }
 .classic main table, .classic main tbody { display: block; width: 100%; }
@@ -57,8 +57,9 @@ body.classic {
 .classic main th { font-size: 24px; font-weight: normal; }
 .classic main td { font-size: 19px; font-weight: bold; }
 .classic main td time[datetime]:not([datetime*=":"]) { font-size: .8em; font-weight: normal; }
-.classic main .past { background: #e9e1ce; color: #625d53; }
-.classic main .past s { text-decoration: line-through; }
+.classic main .past { position: relative; }
+.classic main .past::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,.5); pointer-events: none; }
+.classic main .past s { text-decoration: none; }
 .classic #daytime, .classic #evening { text-align: center; }
 .classic #daytime ul, .classic #evening ul { padding: 0; list-style: none; margin: 5px; }
 .classic #lessons th { font-size: 15px; }
