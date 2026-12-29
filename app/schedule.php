@@ -92,7 +92,16 @@ function getPrayerSchedule(array $calendar, array $zmanim): array
     if ($maarivFirst[0] >= 22 || ($maarivFirst[0] == 21 && $maarivFirst[1] >= 51)) {
         $maarivLast = null;
     }
-    $kabbalatShabbat = roundTimeDown(DateTimeImmutable::createFromInterface($zmanim['friday']['candleLighting'])->modify('+1 hour'));
+    $kabbalatShabbat = null;
+    $canShowKabbalatShabbat = $weekday !== 6;
+    for ($day = $date; $canShowKabbalatShabbat && $day <= $calendar['fridayDate']; $day = $day->modify('+1 day')) {
+        if (getHolidayFlags(getJewishDate($day), (int) $day->format('w'))['isYomTov']) {
+            $canShowKabbalatShabbat = false;
+        }
+    }
+    if ($canShowKabbalatShabbat) {
+        $kabbalatShabbat = roundTimeDown(DateTimeImmutable::createFromInterface($zmanim['friday']['candleLighting'])->modify('+1 hour'));
+    }
     $shacharitShabbat = [10, 0];
     if ($calendar['upcomingShabbatMevarchim']) {
         $shacharitShabbat = [10, 30];
