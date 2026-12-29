@@ -9,10 +9,12 @@ class ScheduleTests(unittest.TestCase):
         with urlopen(f"http://127.0.0.1:8000/index.php?lang=ru&date={date}",
                      timeout=15) as response:
             html = response.read().decode("utf-8")
-        block = html.split(f"id='{block_id}'", 1)[1]
-        match = re.search(r'<div class="leftside-time">\s*([\d:-]+)', block)
-        self.assertIsNotNone(match)
-        return match.group(1)
+        match = re.search(r'<tr id="' + re.escape(block_id) + r'"[^>]*>(.*?)</tr>', html, re.S)
+        if match is None:
+            return "--:--"
+        time = re.search(r'<time datetime="(\d{2}:\d{2})">', match.group(1))
+        self.assertIsNotNone(time)
+        return time.group(1)
 
     def check_override(self, filename, block_id, override):
         path = Path(filename)
@@ -40,19 +42,20 @@ class ScheduleTests(unittest.TestCase):
                     path.write_text(content, encoding="utf-8")
                     self.assertEqual(self.get_time(block_id, date), expected)
             self.assertEqual(self.get_time(block_id, "2028-01-15"), next_year)
-            if block_id == "maariv":
+            if block_id == "maarivFirst":
                 # Late Maariv eligibility must use the overridden first Maariv.
                 path.write_text("14,1,2027,21:55\n", encoding="utf-8")
-                self.assertEqual(self.get_time("maarivlast", "2027-01-14"), "--:--")
-                self.assertEqual(self.get_time("maarivlast", date), "--:--")
+                self.assertEqual(self.get_time("maarivLast", "2027-01-14"), "--:--")
+                self.assertEqual(self.get_time("maarivMiddle", "2027-01-14"), "--:--")
+                self.assertEqual(self.get_time("maarivLast", date), "--:--")
         finally:
             path.unlink(missing_ok=True)
 
     def test_mincha(self):
-        self.check_override("minha-dated.csv", "minkhaktana", "13:17")
+        self.check_override("minha-dated.csv", "minchaKetana", "13:17")
 
     def test_maariv(self):
-        self.check_override("maariv-dated.csv", "maariv", "19:43")
+        self.check_override("maariv-dated.csv", "maarivFirst", "19:43")
 
 
 if __name__ == "__main__":
