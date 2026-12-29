@@ -1,0 +1,54 @@
+/* Modern theme: shared semantic calendar, responsive to its own container. */
+body.modern {
+    margin: 0 auto; padding: 12px; max-width: 1100px;
+    font: 16px/1.45 system-ui, sans-serif; color: #243b55;
+    background: #f5f7fa; box-sizing: border-box;
+    container-type: inline-size;
+}
+.modern *, .modern *::before, .modern *::after { box-sizing: inherit; }
+.modern header, .modern main section {
+    background: #fff; border: 1px solid #dce3eb; border-radius: 8px;
+    padding: 12px; min-width: 0;
+}
+.modern header { text-align: center; margin-bottom: 12px; }
+.modern h1 { font-size: 1.25rem; margin: 0 0 12px; }
+.modern header p { margin: 6px 0; }
+.modern nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.modern nav form { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.modern input, .modern button { font: inherit; max-width: 100%; }
+.modern a { color: #285580; }
+.modern :focus-visible { outline: 2px solid #285580; outline-offset: 3px; }
+.modern main { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-areas: "prayers zmanim" "prayers holy" "daytime evening" "lessons lessons"; gap: 12px; align-items: start; }
+.modern #prayers { grid-area: prayers; }
+.modern #zmanim { grid-area: zmanim; }
+.modern #holy { grid-area: holy; }
+.modern #daytime { grid-area: daytime; }
+.modern #evening { grid-area: evening; }
+.modern #lessons { grid-area: lessons; }
+.modern main:not(:has(#holy)) { grid-template-areas: "prayers zmanim" "daytime evening" "lessons lessons"; }
+.modern h2 { font-size: 1rem; margin: 0 0 8px; }
+.modern table { width: 100%; border-collapse: collapse; }
+.modern th, .modern td { padding: 8px 4px; border-bottom: 1px solid #e7ecf1; overflow-wrap: anywhere; }
+.modern tr:last-child > * { border-bottom: 0; }
+.modern th { text-align: start; font-weight: 400; }
+.modern td { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+.modern .past { color: #626e7c; }
+.modern .past s { text-decoration: none; }
+.modern #prayers:has(.past) tr.past + tr:not(.past),
+.modern #prayers:not(:has(.past)):has([data-today]) tr:first-child { background: #e8eff8; }
+.modern ul { margin: 0; padding-inline-start: 1.2em; }
+.modern footer { text-align: center; font-size: .875rem; }
+@container (max-width: 540px) {
+    .modern main { gap: 6px; }
+    .modern main section { padding: 8px; }
+    .modern h2 { font-size: .875rem; text-align: center; overflow-wrap: anywhere; }
+    .modern table, .modern tbody, .modern tr, .modern th, .modern td { display: block; }
+    .modern tr { padding: 5px 0; border-bottom: 1px solid #e7ecf1; }
+    .modern tr:last-child { border: 0; }
+    .modern th, .modern td { border: 0; text-align: center; padding: 0; }
+    .modern th { font-size: .8rem; }
+    .modern td { font-size: 1.25rem; }
+    .modern #daytime, .modern #evening { grid-column: 1 / -1; }
+    .modern main { grid-template-areas: "prayers zmanim" "prayers holy" "daytime daytime" "evening evening" "lessons lessons"; }
+    .modern main:not(:has(#holy)) { grid-template-areas: "prayers zmanim" "daytime daytime" "evening evening" "lessons lessons"; }
+}
