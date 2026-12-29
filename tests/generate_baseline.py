@@ -23,7 +23,7 @@ def extract(html, day):
         return match.group(1) if match else ""
     def times(name):
         result = {}
-        for key, body in re.findall(r'<tr id="([^"]+)"[^>]*>(.*?)</tr>', section(name), re.S):
+        for key, body in re.findall(r'<tr\b[^>]*\sid="([^"]+)"[^>]*>(.*?)</tr>', section(name), re.S):
             value = re.search(r'<time datetime="(\d{2}:\d{2})">', body)
             assert key not in result, (day, key)
             if value is None:
