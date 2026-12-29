@@ -60,7 +60,7 @@ $zmanimLabels = [
 ];
 $holyEvents = [];
 if ($lighting !== null) {
-    $holyEvents[] = ['Candle lighting', $lighting['date'], $lighting['time']];
+    $holyEvents[] = ['Next candle lighting', $lighting['date'], $lighting['time']];
 }
 if ($endDate !== null) {
     $endHolidays = getHolidayFlags(getJewishDate($endDate), (int) $endDate->format('w'));
@@ -157,6 +157,9 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
                 <?php $time = formatTime($eventTime); ?>
                 <tr>
                     <th scope="row"><?= $escape($localNames[$label]) ?></th>
+                    <?php if ($label === 'Next candle lighting'): ?>
+                        <td><time datetime="<?= $escape($eventDate->format('Y-m-d')) ?>"><?= $escape(formatDate($eventDate, $localNames)) ?></time></td>
+                    <?php endif; ?>
                     <td><time datetime="<?= $escape($eventDate->format('Y-m-d') . 'T' . $time . ':00+03:00') ?>"><?= $escape($time) ?></time></td>
                 </tr>
             <?php endforeach; ?>
