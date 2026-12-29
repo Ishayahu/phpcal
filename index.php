@@ -99,7 +99,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <link rel="stylesheet" href="css/<?= $theme ?>.css?v=<?= hash_file('sha256', __DIR__ . '/css/' . $theme . '.css') ?>">
     <script src="js/common.js?v=<?= hash_file('sha256', __DIR__ . '/js/common.js') ?>" defer></script>
 </head>
-<body class="<?= $escape($theme) ?>" data-date="<?= $escape($date->format('Y-m-d')) ?>" data-today="<?= $isToday ? '1' : '0' ?>">
+<body data-theme="<?= $escape($theme) ?>" class="<?= $escape($theme) ?>" data-date="<?= $escape($date->format('Y-m-d')) ?>" data-today="<?= $isToday ? '1' : '0' ?>">
 <header>
     <h1><?= $escape($localNames['Synagogue title']) ?></h1>
     <nav aria-label="<?= $escape($localNames['Date']) ?>">
@@ -113,6 +113,14 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
             <input type="hidden" name="theme" value="<?= $escape($theme) ?>">
             <button type="submit"><?= $escape($localNames['Go to date']) ?></button>
         </form>
+        <div class="preferences">
+            <?php foreach (['ru' => 'Русский', 'he' => 'עברית', 'en' => 'English'] as $code => $name): ?>
+                <a lang="<?= $code ?>" data-preference="lang" data-value="<?= $code ?>"<?= $lang === $code ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $code, 'theme' => $theme])) ?>"><?= $escape($name) ?></a>
+            <?php endforeach; ?>
+            <?php foreach (['classic', 'modern'] as $choice): ?>
+                <a data-preference="theme" data-value="<?= $choice ?>"<?= $theme === $choice ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $lang, 'theme' => $choice])) ?>"><?= $escape($localNames[$choice === 'classic' ? 'Classic theme' : 'Modern theme']) ?></a>
+            <?php endforeach; ?>
+        </div>
     </nav>
     <p><time datetime="<?= $escape($date->format('Y-m-d')) ?>"><?= $escape(formatDate($date, $localNames)) ?></time> —
         <?= $escape(formatDate($jewishDate, $localNames)) ?></p>
