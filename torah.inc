@@ -1671,7 +1671,7 @@ function getLinkForShabbatRoshHodeshReading() {
   return getTorahSectionLinkHelper($NUMBERS, 28, 9);
 }
 
-function getTorahSections($hebrewMonth, $hebrewDay, $hebrewYear) {
+function getTorahSectionIds($hebrewMonth, $hebrewDay, $hebrewYear) {
   global $ID_NULL, $ID_SHUVA;
   global $torahSectionsA, $torahSectionsB;
   global $torahSectionsCDiaspora, $torahSectionsCIsrael;
@@ -1704,7 +1704,6 @@ function getTorahSections($hebrewMonth, $hebrewDay, $hebrewYear) {
     $bereshithDate = determineBereshith($referenceYear);
     $torahWeekNo = ($torahDate-$bereshithDate)/7;
 
-    $returnTorahSection = "";
     $idTorah1 = $ID_NULL;
     $idTorah2 = $ID_NULL;
     $idTorah3 = $ID_NULL;
@@ -1827,45 +1826,29 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
     }
-    if ($idTorah1 != $ID_NULL) {
-      $torahSection = getTorahSectionName($idTorah1);
-      $link = getTorahSectionLink($idTorah1);
-      if ($torahSection != "") {
-	if ($returnTorahSection != "")
-	  $returnTorahSection = $returnTorahSection . ", ";
-	$returnTorahSection = $returnTorahSection . $torahSection;
-        
-      }
-    }
-    if ($idTorah2 != $ID_NULL) {
-      $torahSection = getTorahSectionName($idTorah2);
-      $link = getTorahSectionLink($idTorah2);
-      if ($torahSection != "") {
-	if ($returnTorahSection != "")
-	  $returnTorahSection = $returnTorahSection . ", ";
-	$returnTorahSection = $returnTorahSection . $torahSection;
-        
-      }
-    }
-    if ($idTorah3 != $ID_NULL) {
-      $torahSection = getTorahSectionName($idTorah3);
-      $link = getTorahSectionLink($idTorah3);
-      if ($torahSection != "") {
-	if ($returnTorahSection != "")
-	  $returnTorahSection = $returnTorahSection . ", ";
-	$returnTorahSection = $returnTorahSection . $torahSection;
-        
+    $ids = [];
+    foreach ([$idTorah1, $idTorah2, $idTorah3] as $id) {
+      if ($id != $ID_NULL) {
+        $ids[] = $id;
       }
     }
     if ($torahDate == $shuvahDate) {
-      if ($returnTorahSection != "")
-	$returnTorahSection = $returnTorahSection . ", ";
-      $returnTorahSection = $returnTorahSection . getTorahSectionName($ID_SHUVA);
+      $ids[] = $ID_SHUVA;
     }
-
-    return ($returnTorahSection);
-  } else {
-    return "";
+    return $ids;
   }
+  return [];
+}
+
+// Keep the legacy text interface for existing board calendars.
+function getTorahSections($hebrewMonth, $hebrewDay, $hebrewYear) {
+  $names = [];
+  foreach (getTorahSectionIds($hebrewMonth, $hebrewDay, $hebrewYear) as $id) {
+    $name = getTorahSectionName($id);
+    if ($name != "") {
+      $names[] = $name;
+    }
+  }
+  return implode(", ", $names);
 }
 ?>
