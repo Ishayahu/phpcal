@@ -22,6 +22,8 @@ $localNames = getLocalization(resolveLanguage($_GET, $_SERVER));
 $lang = $localNames['language'];
 $theme = in_array($_GET['theme'] ?? '', ['classic', 'modern', 'accessible'], true) ? $_GET['theme'] : 'modern';
 $baseTheme = $theme === 'classic' ? 'classic' : 'modern';
+$showAccessSwitch = ($_GET['accessibility'] ?? '') !== '0';
+$accessQuery = $showAccessSwitch ? [] : ['accessibility' => '0'];
 $accessLabels = [
     'ru' => ['Доступная версия', 'Перенести ссылку вниз', 'Вернуть ссылку наверх'],
     'he' => ['גרסה נגישה', 'העברת הקישור לתחתית', 'החזרת הקישור לראש הדף'],
@@ -93,7 +95,7 @@ $lessons = ['Adv1' => [9, 30], 'Adv2' => [10, 0], 'Adv3' => [9, 30]];
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $dateUrl = static fn(DateTimeInterface $day): string => '?' . http_build_query([
     'date' => $day->format('Y-m-d'), 'lang' => $lang, 'theme' => $theme,
-]);
+] + $accessQuery);
 $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
 ?>
 <!DOCTYPE html>
@@ -113,7 +115,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <?php endif; ?>
 </head>
 <body data-theme="<?= $escape($theme) ?>" class="<?= $escape($baseTheme . ($theme === 'accessible' ? ' accessible' : '')) ?>" data-date="<?= $escape($date->format('Y-m-d')) ?>" data-today="<?= $isToday ? '1' : '0' ?>">
-<?php if ($theme !== 'accessible'): ?>
+<?php if ($theme !== 'accessible' && $showAccessSwitch): ?>
 <div id="access-switch">
     <a data-preference="theme" data-value="accessible" href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $lang, 'theme' => 'accessible'])) ?>"><?= $escape($accessLabels[0]) ?></a>
     <button type="button" hidden data-down="<?= $escape($accessLabels[1]) ?>" data-up="<?= $escape($accessLabels[2]) ?>" aria-label="<?= $escape($accessLabels[1]) ?>">×</button>
@@ -130,14 +132,15 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
             <input type="text" id="date" name="date" value="<?= $escape($date->format('Y-m-d')) ?>" placeholder="YYYY-MM-DD" required>
             <input type="hidden" name="lang" value="<?= $escape($lang) ?>">
             <input type="hidden" name="theme" value="<?= $escape($theme) ?>">
+            <?php if (!$showAccessSwitch): ?><input type="hidden" name="accessibility" value="0"><?php endif; ?>
             <button type="submit"><?= $escape($localNames['Go to date']) ?></button>
         </form>
         <div class="preferences">
             <?php foreach (['ru' => 'Русский', 'he' => 'עברית', 'en' => 'English'] as $code => $name): ?>
-                <a lang="<?= $code ?>" data-preference="lang" data-value="<?= $code ?>"<?= $lang === $code ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $code, 'theme' => $theme])) ?>"><?= $escape($name) ?></a>
+                <a lang="<?= $code ?>" data-preference="lang" data-value="<?= $code ?>"<?= $lang === $code ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $code, 'theme' => $theme] + $accessQuery)) ?>"><?= $escape($name) ?></a>
             <?php endforeach; ?>
             <?php foreach (['classic', 'modern'] as $choice): ?>
-                <a data-preference="theme" data-value="<?= $choice ?>"<?= $theme === $choice ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $lang, 'theme' => $choice])) ?>"><?= $escape($localNames[$choice === 'classic' ? 'Classic theme' : 'Modern theme']) ?></a>
+                <a data-preference="theme" data-value="<?= $choice ?>"<?= $theme === $choice ? ' aria-current="true"' : '' ?> href="<?= $escape('?' . http_build_query((isset($_GET['date']) ? ['date' => $date->format('Y-m-d')] : []) + ['lang' => $lang, 'theme' => $choice] + $accessQuery)) ?>"><?= $escape($localNames[$choice === 'classic' ? 'Classic theme' : 'Modern theme']) ?></a>
             <?php endforeach; ?>
         </div>
     </nav>
