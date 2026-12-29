@@ -24,7 +24,7 @@ body.classic {
 .classic *, .classic *::before, .classic *::after { box-sizing: inherit; }
 .classic header { text-align: center; }
 .classic header h1, .classic header p:nth-of-type(2),
-.classic main tr, .classic #daytime {
+.classic main tr, .classic #daytime ul {
     background: cornsilk;
     border: 1px solid #f1f1f1;
     border-radius: 10px;
@@ -44,24 +44,42 @@ body.classic {
     gap: 10px;
     align-items: start;
 }
-.classic #prayers { grid-area: prayers; }
+.classic #prayers {
+    grid-area: prayers;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+.classic #prayers table, .classic #prayers tbody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+.classic #prayers tr { flex: 0 0 auto; }
+.classic #holy { align-self: end; }
+.classic main:not(:has(#holy)) { grid-template-areas: "prayers zmanim" "daytime daytime" "lessons lessons"; }
+.classic main:not(:has(#holy)) #zmanim {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+.classic main:not(:has(#holy)) #zmanim table,
+.classic main:not(:has(#holy)) #zmanim tbody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
 .classic #zmanim { grid-area: zmanim; }
 .classic #holy { grid-area: holy; }
-.classic #daytime { grid-area: daytime; margin: 0 5px; padding: 8px; }
+.classic #daytime { grid-area: daytime; }
 .classic #evening { display: none; }
 .classic #lessons { grid-area: lessons; }
 .classic main h2 { font-size: 18px; text-align: center; margin: 5px 0; }
 .classic main table, .classic main tbody { display: block; width: 100%; }
 .classic main tr { display: block; text-align: center; margin: 10px 5px; padding: 4px; }
 .classic main th, .classic main td { display: block; text-align: center; overflow-wrap: anywhere; }
-.classic #prayers tr, .classic #zmanim tr {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 6.25rem;
-}
-.classic #prayers th, .classic #zmanim th { min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
-.classic #prayers h2, .classic #zmanim h2 { min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
 .classic main th { font-size: 24px; font-weight: normal; }
 .classic main td { font-size: 19px; font-weight: bold; }
 .classic main td time[datetime]:not([datetime*=":"]) { font-size: .8em; font-weight: normal; }
@@ -69,7 +87,7 @@ body.classic {
 .classic main .past::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,.5); pointer-events: none; }
 .classic main .past s { text-decoration: none; }
 .classic #daytime, .classic #evening { text-align: center; }
-.classic #daytime ul, .classic #evening ul { padding: 0; list-style: none; margin: 5px; }
+.classic #daytime ul, .classic #evening ul { padding: 8px; list-style: none; margin: 10px 5px; }
 .classic #lessons th { font-size: 15px; }
 .classic #lessons td { font-size: 20px; }
 .classic footer { text-align: center; }
@@ -85,7 +103,6 @@ body.classic {
     .classic main h2 { font-size: 14px; }
     .classic main tr { margin: 8px 3px; }
     .classic main th { font-size: 13px; }
-    .classic #prayers tr, .classic #zmanim tr { min-height: 5rem; }
     .classic main td { font-size: 24px; }
     .classic main td time[datetime]:not([datetime*=":"]) { font-size: 13px; }
 }
