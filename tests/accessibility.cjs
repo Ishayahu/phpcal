@@ -47,6 +47,15 @@ const fs = require('node:fs');
         // Additional AAA rules for visual and motor accessibility supported by axe.
         const aaa = await new AxeBuilder({page}).withRules(['color-contrast-enhanced']).analyze();
         axe.violations.push(...aaa.violations);
+        // Reflow and user text spacing, WCAG 1.4.4, 1.4.10, 1.4.12.
+        for (const mode of ['normal','large-text','text-spacing']) {
+          const style = await page.addStyleTag({content: mode==='large-text'
+            ? 'html {font-size:200%!important} body.accessible {font-size:2.25rem!important}'
+            : mode==='text-spacing' ? '* {line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p {margin-bottom:2em!important}' : ''});
+          const overflow = await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+          if(overflow.scroll>overflow.width+1) findings.push({theme,lang,width,date,mode,overflow});
+          await style.evaluate(e=>e.remove());
+        }
         const undersized = await page.locator('a[href],button,input:not([type=hidden])').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).filter(n=>{const r=n.getBoundingClientRect();return r.width<44||r.height<44}).map(n=>n.outerHTML));
         if(undersized.length) findings.push({theme,lang,width,date,undersized});
         const keyboard = await page.locator('a[href], input:not([type=hidden]), button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).length);
@@ -54,9 +63,9 @@ const fs = require('node:fs');
         const visited = new Set();
         for(let i=0;i<keyboard;i++){
           await page.keyboard.press('Tab');
-          const focus = await page.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e),r=e.getBoundingClientRect();return {key:e.outerHTML,visible:r.width>0&&r.height>0,outline:s.outlineStyle};});
+          const focus = await page.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e),r=e.getBoundingClientRect();return {key:e.outerHTML,visible:r.width>0&&r.height>0,outline:s.outlineStyle,outlineWidth:parseFloat(s.outlineWidth),unobscured:[ [r.left+1,r.top+1],[r.right-1,r.bottom-1],[r.left+r.width/2,r.top+r.height/2] ].every(([x,y])=>{const hit=document.elementFromPoint(x,y);return hit===e||e.contains(hit);})};});
           visited.add(focus.key);
-          if(!focus.visible || focus.outline==='none') findings.push({theme,lang,width,date,keyboard:focus});
+          if(!focus.visible || focus.outline==='none' || focus.outlineWidth<2 || !focus.unobscured) findings.push({theme,lang,width,date,keyboard:focus});
         }
         if(visited.size!==keyboard) findings.push({theme,lang,width,date,keyboardCount:{expected:keyboard,actual:visited.size}});
         if(!validation.valid || axe.violations.length) findings.push({theme,lang,width,date,html:validation.results.flatMap(r=>r.messages),axe:axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
@@ -65,6 +74,6 @@ const fs = require('node:fs');
       await context.close();
     }
   } finally { await browser.close(); fs.writeFileSync('accessibility-report.json',JSON.stringify(findings,null,2)); }
-  console.log(JSON.stringify(findings.map(f=>({theme:f.theme,lang:f.lang,width:f.width,date:f.date,axe:f.axe,keyboard:f.keyboard,undersized:f.undersized})),null,2));
+  console.log(JSON.stringify(findings.map(f=>({theme:f.theme,lang:f.lang,width:f.width,date:f.date,axe:f.axe,keyboard:f.keyboard,undersized:f.undersized,mode:f.mode,overflow:f.overflow})),null,2));
   assert.equal(findings.length,0,'Accessibility findings: see report artifact');
 })().catch(e=>{console.error(e);process.exitCode=1;});
