@@ -18,6 +18,8 @@ def extract(html, day):
     dates = re.search(r'<time datetime="\d{4}-\d{2}-\d{2}">(.*?)</time>\s*—\s*(.*?)</p>', header, re.S)
     parsha = re.search(r'<p>Недельная глава:\s*(.*?)</p>', header, re.S)
     assert dates and parsha, day
+    daytime = re.search(r'id="jewish-date"[^>]*data-daytime="([^"]+)"', header)
+    assert daytime, day
     def section(name):
         match = re.search(r'<section id="' + name + r'"[^>]*>(.*?)</section>', html, re.S)
         return match.group(1) if match else ""
@@ -36,7 +38,7 @@ def extract(html, day):
         special.append({"label": clean(label), "time": clean(value)})
     assert len(zmanim) == 6 and prayers, (day, prayers, zmanim)
     return {"date": day.isoformat(), "weekday": (day.weekday()+1)%7,
-            "civil_date": clean(dates.group(1)), "jewish_date": clean(dates.group(2)),
+            "civil_date": clean(dates.group(1)), "jewish_date": clean(daytime.group(1)),
             "parsha": clean(parsha.group(1)), "prayers": prayers,
             "zmanim": zmanim, "special": special}
 
