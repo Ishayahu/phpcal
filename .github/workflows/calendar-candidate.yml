@@ -1,7 +1,7 @@
 name: Calendar candidate baseline
 on:
   push:
-    branches: [master, feature/calendar-modernization]
+    branches: [master, feature/calendar-modernization, feature/php-zmanim-v4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           extensions: calendar, bcmath, mbstring
           tools: composer:v2
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
-      - run: composer install --no-interaction --prefer-dist
+      - run: env COMPOSER=composer-web.json composer install --no-interaction --prefer-dist
       - name: Inspect exact astronomical values
         run: |
           php -r 'require "torah.inc"; require "app/calendar.php"; require "app/zmanim.php"; foreach (["2025-03-29","2025-04-12","2025-09-21","2025-09-28"] as $d) { $date=new DateTimeImmutable($d,new DateTimeZone("Europe/Moscow")); $z=getDailyZmanim($date); $c=getCalendarData($date); echo $d," tzais=",$z["tzais"]->format("H:i:s.u")," candles=",$z["candleLighting"]->format("H:i:s.u")," selected lighting=",json_encode($c["candleLighting"]),PHP_EOL; }'

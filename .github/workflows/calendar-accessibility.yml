@@ -1,7 +1,7 @@
 name: Calendar accessibility
 on:
   push:
-    branches: [master, feature/calendar-modernization]
+    branches: [master, feature/calendar-modernization, feature/php-zmanim-v4]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
           extensions: calendar, bcmath, mbstring
           tools: composer:v2
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
-      - run: composer install --no-interaction --prefer-dist
+      - run: env COMPOSER=composer-web.json composer install --no-interaction --prefer-dist
       - run: npm install --no-save playwright @axe-core/playwright html-validate
       - run: npx playwright install --with-deps chromium
       - name: Audit accessibility

@@ -18,7 +18,7 @@ jobs:
       - name: Resolve web dependencies
         run: |
           export COMPOSER=composer-web.json
-          composer update --with-all-dependencies --no-interaction --prefer-dist
+          composer install --no-interaction --prefer-dist
           composer show
           composer outdated || true
       - name: Print lock for review
