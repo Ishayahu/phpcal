@@ -97,8 +97,9 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MJCC — <?= $escape($localNames['Prayers']) ?></title>
     <link rel="stylesheet" href="css/<?= $theme ?>.css?v=<?= hash_file('sha256', __DIR__ . '/css/' . $theme . '.css') ?>">
+    <script src="js/common.js?v=<?= hash_file('sha256', __DIR__ . '/js/common.js') ?>" defer></script>
 </head>
-<body class="<?= $escape($theme) ?>">
+<body class="<?= $escape($theme) ?>" data-date="<?= $escape($date->format('Y-m-d')) ?>" data-today="<?= $isToday ? '1' : '0' ?>">
 <header>
     <h1><?= $escape($localNames['Synagogue title']) ?></h1>
     <nav aria-label="<?= $escape($localNames['Date']) ?>">
