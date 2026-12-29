@@ -15,6 +15,7 @@ jobs:
           php-version: '8.4'
           extensions: calendar, bcmath, mbstring
           tools: composer:v2
+          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
       - run: composer install --no-interaction --prefer-dist
       - run: sudo apt-get update && sudo apt-get install -y lynx links
       - name: Render actual pages
@@ -41,7 +42,7 @@ jobs:
                     links -dump -codepage UTF-8 -width "$width" "$url" > "$out" || failed=1
                   fi
                   test -s "$out" || failed=1
-                  if [ "$width" = 80 ] && [ "$lang" = ru ]; then
+                  if [ "$width" = 40 ] || [ "$width" = 80 ]; then
                     echo "=== $out ==="
                     cat "$out"
                   fi
