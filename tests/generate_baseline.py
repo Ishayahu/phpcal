@@ -19,7 +19,7 @@ def extract(html, day):
     parsha = re.search(r'<p>Недельная глава:\s*(.*?)</p>', header, re.S)
     assert dates and parsha, day
     def section(name):
-        match = re.search(r'<section id="' + name + r'">(.*?)</section>', html, re.S)
+        match = re.search(r'<section id="' + name + r'"[^>]*>(.*?)</section>', html, re.S)
         return match.group(1) if match else ""
     def times(name):
         result = {}
