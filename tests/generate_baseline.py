@@ -32,7 +32,7 @@ def extract(html, day):
         return result
     prayers, zmanim = times("prayers"), times("zmanim")
     special = []
-    for label, value in re.findall(r'<th scope="row">(.*?)</th>\s*<td><time datetime="[^"]+">(.*?)</time></td>', section("holy"), re.S):
+    for label, value in re.findall(r'<th scope="row">(.*?)</th>\s*(?:<td><time datetime="\d{4}-\d{2}-\d{2}">[^<]*</time></td>\s*)?<td><time datetime="[^"]+">(.*?)</time></td>', section("holy"), re.S):
         special.append({"label": clean(label), "time": clean(value)})
     assert len(zmanim) == 6 and prayers, (day, prayers, zmanim)
     return {"date": day.isoformat(), "weekday": (day.weekday()+1)%7,
