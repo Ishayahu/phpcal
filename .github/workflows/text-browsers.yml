@@ -18,6 +18,8 @@ jobs:
           ini-values: opcache.jit=disable, opcache.jit_buffer_size=0
       - run: composer install --no-interaction --prefer-dist
       - run: sudo apt-get update && sudo apt-get install -y lynx links
+      - name: Install fixed schedule fixtures
+        run: cp tests/fixtures/schedules/*-dated.csv .
       - name: Render actual pages
         shell: bash
         run: |
