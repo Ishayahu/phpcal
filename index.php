@@ -98,6 +98,9 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <title>MJCC — <?= $escape($localNames['Prayers']) ?></title>
     <link rel="stylesheet" href="css/<?= $theme ?>.css?v=<?= hash_file('sha256', __DIR__ . '/css/' . $theme . '.css') ?>">
     <script src="js/common.js?v=<?= hash_file('sha256', __DIR__ . '/js/common.js') ?>" defer></script>
+    <?php if ($theme === 'modern'): ?>
+        <script src="js/modern.js?v=<?= hash_file('sha256', __DIR__ . '/js/modern.js') ?>" defer></script>
+    <?php endif; ?>
 </head>
 <body data-theme="<?= $escape($theme) ?>" class="<?= $escape($theme) ?>" data-date="<?= $escape($date->format('Y-m-d')) ?>" data-today="<?= $isToday ? '1' : '0' ?>">
 <header>
@@ -123,7 +126,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
         </div>
     </nav>
     <p><time datetime="<?= $escape($date->format('Y-m-d')) ?>"><?= $escape(formatDate($date, $localNames)) ?></time> —
-        <?= $escape(formatDate($jewishDate, $localNames)) ?></p>
+        <span id="jewish-date" data-daytime="<?= $escape(formatDate($calendar['jewishDate'], $localNames)) ?>" data-evening="<?= $escape(formatDate($calendar['nextJewishDate'], $localNames)) ?>"><?= $escape(formatDate($jewishDate, $localNames)) ?></span></p>
     <p><?= $escape($localNames['Torah portion']) ?>: <?= $escape(formatTorahReading($calendar['torahReadingIds'], $localNames)) ?></p>
     <?php if ($calendar['molad'] !== null): ?>
         <p><?= $escape($localNames['Molad']) ?>: <?= $escape(formatMolad($calendar['molad'], $localNames)) ?></p>
@@ -182,7 +185,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     </section>
     <?php endif; ?>
     <?php foreach (['daytime' => 'Daytime insertions', 'evening' => 'Evening insertions'] as $key => $heading): ?>
-        <section id="<?= $escape($key) ?>">
+        <section id="<?= $escape($key) ?>"<?= $theme === 'modern' && $isToday && (($key === 'daytime') === ($schedule['maarivFirst'] !== null && $now->format('H:i') >= formatTime($schedule['maarivFirst']))) ? ' class="past"' : '' ?>>
             <h2><?= $escape($localNames[$heading]) ?></h2>
             <ul>
                 <?php foreach ($insertions[$key] as $label): ?>
