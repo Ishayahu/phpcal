@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    timeout-minutes: 10
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +48,7 @@ jobs:
         with:
           path: preview
   deploy:
+    timeout-minutes: 5
     needs: build
     runs-on: ubuntu-24.04
     environment:
