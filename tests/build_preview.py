@@ -17,7 +17,7 @@ for _ in range(30):
         break
     except OSError:
         time.sleep(1)
-for directory in ("css", "assets", "images", "fonts", "img"):
+for directory in ("css", "js", "assets", "images", "fonts", "img"):
     if Path(directory).is_dir():
         shutil.copytree(directory, out / directory, dirs_exist_ok=True)
 for file in Path(".").glob("*.css"):
@@ -37,6 +37,7 @@ for date in dates:
                 t = q.get("theme", [theme])[0]
                 return 'href="' + (f"{d}-{l}-{t}.html" if d in dates and l in langs and t in themes else "index.html") + '"'
             html = re.sub(r'href="\?([^"]+)"', rewrite, html)
+            html = html.replace('data-today="1"', 'data-today="0"')
             html = re.sub(r'<form\b[^>]*>.*?</form>', '', html, flags=re.S)
             html = html.replace("</body>", '<p><a href="index.html">Preview / Демо</a></p></body>')
             (out / name).write_text(html, encoding="utf-8")
