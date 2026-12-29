@@ -2,6 +2,34 @@
     'use strict';
 
     const page = document.body;
+    // Explicit URL parameters override stored preferences without overwriting them.
+    const url = new URL(location.href);
+    const allowed = {lang: ['ru', 'he', 'en'], theme: ['classic', 'modern']};
+    const storageKey = key => 'phpcal.' + key;
+    try {
+        let changed = false;
+        for (const [key, values] of Object.entries(allowed)) {
+            const saved = localStorage.getItem(storageKey(key));
+            if (!url.searchParams.has(key) && values.includes(saved)) {
+                url.searchParams.set(key, saved);
+                changed = true;
+            }
+        }
+        if (changed) {
+            location.replace(url.href);
+            return;
+        }
+    } catch (_) { /* Storage may be disabled, including in an iframe. */ }
+
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[data-preference]');
+        if (!link || event.defaultPrevented || event.button !== 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const {preference, value} = link.dataset;
+        if (!allowed[preference]?.includes(value)) return;
+        try { localStorage.setItem(storageKey(preference), value); } catch (_) {}
+    });
+
     const selectedDate = page.dataset.date;
     if (page.dataset.today !== '1') return;
 
