@@ -1,5 +1,7 @@
 name: Temporary calendar preview
 on:
+  push:
+    branches: [feature/calendar-modernization]
   workflow_dispatch:
 permissions:
   contents: read
