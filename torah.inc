@@ -1671,7 +1671,7 @@ function getLinkForShabbatRoshHodeshReading() {
   return getTorahSectionLinkHelper($NUMBERS, 28, 9);
 }
 
-function getTorahSections($hebrewMonth, $hebrewDay, $hebrewYear) {
+function getTorahSectionIds($hebrewMonth, $hebrewDay, $hebrewYear) {
   global $ID_NULL, $ID_SHUVA;
   global $torahSectionsA, $torahSectionsB;
   global $torahSectionsCDiaspora, $torahSectionsCIsrael;
@@ -1704,7 +1704,6 @@ function getTorahSections($hebrewMonth, $hebrewDay, $hebrewYear) {
     $bereshithDate = determineBereshith($referenceYear);
     $torahWeekNo = ($torahDate-$bereshithDate)/7;
 
-    $returnTorahSection = "";
     $idTorah1 = $ID_NULL;
     $idTorah2 = $ID_NULL;
     $idTorah3 = $ID_NULL;
@@ -1725,7 +1724,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsB[$torahWeekNo * 3 + 2];
 	break;
       case 3: /* C */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsCDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsCDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsCDiaspora[$torahWeekNo * 3 + 2];
@@ -1736,7 +1735,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
       case 4: /* D */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsDDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsDDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsDDiaspora[$torahWeekNo * 3 + 2];
@@ -1747,7 +1746,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
       case 5: /* E */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsEDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsEDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsEDiaspora[$torahWeekNo * 3 + 2];
@@ -1768,7 +1767,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsG[$torahWeekNo * 3 + 2];
 	break;
       case 8: /* H */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsHDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsHDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsHDiaspora[$torahWeekNo * 3 + 2];
@@ -1789,7 +1788,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsJ[$torahWeekNo * 3 + 2];
 	break;
       case 11: /* K */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsKDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsKDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsKDiaspora[$torahWeekNo * 3 + 2];
@@ -1800,7 +1799,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
       case 12: /* L */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsLDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsLDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsLDiaspora[$torahWeekNo * 3 + 2];
@@ -1816,7 +1815,7 @@ Israel/Diaspora: C, D, E, H, K, L, N
         $idTorah3 = $torahSectionsM[$torahWeekNo * 3 + 2];
 	break;
       case 14: /* N */
-	if (isDiaspora()) {
+	if (true) { // All calendars in this project serve the diaspora.
           $idTorah1 = $torahSectionsNDiaspora[$torahWeekNo * 3 + 0];
           $idTorah2 = $torahSectionsNDiaspora[$torahWeekNo * 3 + 1];
           $idTorah3 = $torahSectionsNDiaspora[$torahWeekNo * 3 + 2];
@@ -1827,45 +1826,29 @@ Israel/Diaspora: C, D, E, H, K, L, N
 	}
 	break;
     }
-    if ($idTorah1 != $ID_NULL) {
-      $torahSection = getTorahSectionName($idTorah1);
-      $link = getTorahSectionLink($idTorah1);
-      if ($torahSection != "") {
-	if ($returnTorahSection != "")
-	  $returnTorahSection = $returnTorahSection . ", ";
-	$returnTorahSection = $returnTorahSection . $torahSection;
-        
-      }
-    }
-    if ($idTorah2 != $ID_NULL) {
-      $torahSection = getTorahSectionName($idTorah2);
-      $link = getTorahSectionLink($idTorah2);
-      if ($torahSection != "") {
-	if ($returnTorahSection != "")
-	  $returnTorahSection = $returnTorahSection . ", ";
-	$returnTorahSection = $returnTorahSection . $torahSection;
-        
-      }
-    }
-    if ($idTorah3 != $ID_NULL) {
-      $torahSection = getTorahSectionName($idTorah3);
-      $link = getTorahSectionLink($idTorah3);
-      if ($torahSection != "") {
-	if ($returnTorahSection != "")
-	  $returnTorahSection = $returnTorahSection . ", ";
-	$returnTorahSection = $returnTorahSection . $torahSection;
-        
+    $ids = [];
+    foreach ([$idTorah1, $idTorah2, $idTorah3] as $id) {
+      if ($id != $ID_NULL) {
+        $ids[] = $id;
       }
     }
     if ($torahDate == $shuvahDate) {
-      if ($returnTorahSection != "")
-	$returnTorahSection = $returnTorahSection . ", ";
-      $returnTorahSection = $returnTorahSection . getTorahSectionName($ID_SHUVA);
+      $ids[] = $ID_SHUVA;
     }
-
-    return ($returnTorahSection);
-  } else {
-    return "";
+    return $ids;
   }
+  return [];
+}
+
+// Keep the legacy text interface for existing board calendars.
+function getTorahSections($hebrewMonth, $hebrewDay, $hebrewYear) {
+  $names = [];
+  foreach (getTorahSectionIds($hebrewMonth, $hebrewDay, $hebrewYear) as $id) {
+    $name = getTorahSectionName($id);
+    if ($name != "") {
+      $names[] = $name;
+    }
+  }
+  return implode(", ", $names);
 }
 ?>

@@ -1,0 +1,120 @@
+/* Classic appearance adapted from zmanim.lasil.ru.v2.css.
+   The semantic HTML is shared with the modern theme. */
+@font-face {
+    font-family: Friz;
+    src: url("../fonts/FrizQuadrataC.otf");
+    font-display: swap;
+}
+@font-face {
+    font-family: Friz;
+    src: url("../fonts/FrizQuadrataC-Bold.otf");
+    font-weight: 700;
+    font-display: swap;
+}
+body.classic {
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 12px;
+    max-width: 1320px;
+    color: #333;
+    background: #e4c99f url("../img/bkg.jpg") center / 100% 100% fixed;
+    font-family: Friz, Georgia, serif;
+    line-height: 1.25;
+}
+.classic *, .classic *::before, .classic *::after { box-sizing: inherit; }
+.classic header { text-align: center; }
+.classic header h1, .classic header p:nth-of-type(2),
+.classic main tr, .classic #daytime ul {
+    background: cornsilk;
+    border: 1px solid #f1f1f1;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,.5);
+}
+.classic header h1 { font-size: 20px; margin: 0 auto 12px; padding: 8px; width: 84%; }
+.classic header nav { font: 14px system-ui, sans-serif; }
+.classic header nav form { margin: 6px 0; }
+.classic header input { max-width: 110px; }
+.classic header p { margin: 10px 0; }
+.classic header p:first-of-type { color: navy; font-size: 20px; font-weight: bold; }
+.classic header p:nth-of-type(2) { font-size: 30px; padding: 6px; }
+.classic main {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-areas: "prayers zmanim" "prayers holy" "daytime daytime" "lessons lessons";
+    gap: 10px;
+    align-items: start;
+}
+.classic #prayers {
+    grid-area: prayers;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+.classic #prayers table, .classic #prayers tbody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+.classic #prayers tr { flex: 0 0 auto; }
+.classic #zmanim, .classic #holy {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+.classic #zmanim table, .classic #zmanim tbody,
+.classic #holy table, .classic #holy tbody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+.classic #zmanim tr, .classic #holy tr { flex: 0 0 auto; }
+.classic main:not(:has(#holy)) { grid-template-areas: "prayers zmanim" "daytime daytime" "lessons lessons"; }
+.classic main:not(:has(#holy)) #zmanim {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+.classic main:not(:has(#holy)) #zmanim table,
+.classic main:not(:has(#holy)) #zmanim tbody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+.classic #zmanim { grid-area: zmanim; }
+.classic #holy { grid-area: holy; }
+.classic #daytime { grid-area: daytime; }
+.classic #evening { display: none; }
+.classic #lessons { grid-area: lessons; }
+.classic main h2 { font-size: 18px; text-align: center; margin: 5px 0; }
+.classic main table, .classic main tbody { display: block; width: 100%; }
+.classic main tr { display: block; text-align: center; margin: 10px 5px; padding: 4px; }
+.classic main th, .classic main td { display: block; text-align: center; overflow-wrap: anywhere; }
+.classic main th { font-size: 24px; font-weight: normal; }
+.classic main td { font-size: 19px; font-weight: bold; }
+.classic main td time[datetime]:not([datetime*=":"]) { font-size: .8em; font-weight: normal; }
+.classic main .past { position: relative; }
+.classic main .past::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,.5); pointer-events: none; }
+.classic main [data-track-time] s { text-decoration: none; }
+.classic #daytime, .classic #evening { text-align: center; }
+.classic #daytime ul, .classic #evening ul { padding: 8px; list-style: none; margin: 10px 5px; }
+.classic #lessons th { font-size: 15px; }
+.classic #lessons td { font-size: 20px; }
+.classic footer { text-align: center; }
+.classic footer p:first-child { background: linear-gradient(to bottom left,#DEB57F,#A77945); font-size: 30px; font-weight: bold; padding: 8px; }
+.classic a { color: navy; }
+.classic :focus-visible { outline: 2px solid navy; outline-offset: 3px; }
+@media (max-width: 500px) {
+    body.classic { padding: 6px; }
+    .classic header h1 { width: 100%; }
+    .classic header p:first-of-type { font-size: 14px; }
+    .classic header p:nth-of-type(2) { font-size: 20px; }
+    .classic main { gap: 4px; }
+    .classic main h2 { font-size: 14px; }
+    .classic main tr { margin: 8px 3px; }
+    .classic main th { font-size: 13px; }
+    .classic main td { font-size: 24px; }
+    .classic main td time[datetime]:not([datetime*=":"]) { font-size: 13px; }
+}

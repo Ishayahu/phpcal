@@ -1,0 +1,28 @@
+body.accessible {color:#111;background:#fff;font-size:18px;line-height:1.6}
+.accessible a {color:#003366;text-decoration:underline}
+.accessible a,.accessible button,.accessible input {min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 10px}
+.accessible input {display:inline-block;width:12em;max-width:100%}
+.accessible .preferences {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.accessible :focus-visible {outline:3px solid #000;outline-offset:3px}
+.accessible header h1 {background:#12365f;color:white}
+.accessible .past {color:#444}
+.accessible #daytime.past h2,.accessible #evening.past h2 {color:#444;background:#eee}
+.accessible main,.accessible main:not(:has(#holy)) {display:block}
+.accessible main section {margin-bottom:12px;border-color:#555}
+.accessible main section table {display:table!important;table-layout:fixed}
+.accessible main section tbody {display:table-row-group!important}
+.accessible main section tr {display:table-row!important}
+.accessible main section th,.accessible main section td {display:table-cell!important;font-size:1rem;padding:8px;overflow-wrap:anywhere}
+.accessible main section h2 {font-size:1.15rem}
+.accessible [data-track-time].past th {text-decoration:line-through}
+.accessible #prayers[data-today] tr:not(.past):not(tr:not(.past) ~ tr) {outline:2px solid #12365f;outline-offset:-2px}
+
+/* Allow controls and long localized labels to wrap at enlarged text sizes. */
+.accessible header,.accessible nav,.accessible nav form,.accessible .preferences {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.accessible a,.accessible button,.accessible input {max-width:100%;white-space:normal;overflow-wrap:anywhere;min-inline-size:44px}
+.accessible nav form {width:100%}
+.accessible header h1,.accessible header p,.accessible footer {overflow-wrap:anywhere}
+.accessible nav a,.accessible .preferences a {display:inline-block;text-align:center}
+
+.accessible main ul {padding-inline-start:24px;min-width:0;overflow-wrap:anywhere}
+.accessible main li {min-width:0;overflow-wrap:anywhere}
