@@ -138,9 +138,9 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
             <tbody>
             <?php foreach ($zmanimLabels as $key => $label): ?>
                 <?php $time = formatTime($zmanim['selected'][$key]); ?>
-                <tr id="<?= $escape($key) ?>"<?= $isToday && $time <= $now->format('H:i') ? ' class="past"' : '' ?>>
+                <tr id="<?= $escape($key) ?>"<?= $isToday && $time !== null && $time <= $now->format('H:i') ? ' class="past"' : '' ?>>
                     <th scope="row"><?= $escape($localNames[$label]) ?></th>
-                    <td><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time></td>
+                    <td><?php if ($time === null): ?>—<?php else: ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?php endif; ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
