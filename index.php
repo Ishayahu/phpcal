@@ -72,7 +72,9 @@ if ($endDate !== null) {
 if ($calendar['holidays']['erevYomTov'] || $calendar['holidays']['firstDayOfYomTov']) {
     $holyEvents[] = ['Shacharit yom tov', $calendar['nextDate'], $schedule['shacharitYomTov']];
 } elseif (!$calendar['holidays']['mozeiYomTov']) {
-    $holyEvents[] = ['Kabbalat shabbat', $calendar['fridayDate'], $schedule['kabbalatShabbat']];
+    if ($schedule['kabbalatShabbat'] !== null) {
+        $holyEvents[] = ['Kabbalat shabbat', $calendar['fridayDate'], $schedule['kabbalatShabbat']];
+    }
     $holyEvents[] = ['Shacharit shabbat', $calendar['shabbatDate'], $schedule['shacharitShabbat']];
 }
 $lessons = ['Adv1' => [9, 30], 'Adv2' => [10, 0], 'Adv3' => [9, 30]];
