@@ -501,7 +501,6 @@ function getLocalization($lang): array
         'he' => $localisation_he,
     ];
     // The localisation layer owns supported languages and the default.
-    return is_string($lang)
-        ? ($localisations[$lang] ?? $localisations['ru'])
-        : $localisations['ru'];
+    $language = is_string($lang) && isset($localisations[$lang]) ? $lang : 'ru';
+    return ['language' => $language] + $localisations[$language];
 }
