@@ -80,9 +80,14 @@ function getPrayerSchedule(array $calendar, array $zmanim): array
         }
     }
     // Preserve the ten-minute separation and omit late Maariv on Friday, Shabbat and Yom Tov.
+    $maarivMiddle = [20, 0];
     $maarivLast = [22, 0];
     if ($weekday == 5 || $weekday == 6 || $calendar['holidays']['isYomTov']) {
+        $maarivMiddle = null;
         $maarivLast = null;
+    }
+    if ($maarivFirst[0] * 60 + $maarivFirst[1] > 19 * 60 + 50) {
+        $maarivMiddle = null;
     }
     if ($maarivFirst[0] >= 22 || ($maarivFirst[0] == 21 && $maarivFirst[1] >= 51)) {
         $maarivLast = null;
@@ -102,6 +107,7 @@ function getPrayerSchedule(array $calendar, array $zmanim): array
         'minchaGedola' => $minchaGedola,
         'minchaKetana' => $minchaKetana,
         'maarivFirst' => $maarivFirst,
+        'maarivMiddle' => $maarivMiddle,
         'maarivLast' => $maarivLast,
         'kabbalatShabbat' => $kabbalatShabbat,
         'shacharitShabbat' => $shacharitShabbat,
