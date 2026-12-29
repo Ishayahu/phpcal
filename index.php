@@ -97,7 +97,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MJCC — <?= $escape($localNames['Prayers']) ?></title>
     <?php if ($theme === 'classic'): ?>
-        <link rel="stylesheet" href="css/classic.css">
+        <link rel="stylesheet" href="css/classic.css?v=<?= hash_file('sha256', __DIR__ . '/css/classic.css') ?>">
     <?php endif; ?>
 </head>
 <body class="<?= $escape($theme) ?>">
