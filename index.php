@@ -126,7 +126,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
         </div>
     </nav>
     <p><time datetime="<?= $escape($date->format('Y-m-d')) ?>"><?= $escape(formatDate($date, $localNames)) ?></time> —
-        <span id="jewish-date" data-daytime="<?= $escape(formatDate($calendar['jewishDate'], $localNames)) ?>" data-evening="<?= $escape(formatDate($calendar['nextJewishDate'], $localNames)) ?>"><?= $escape(formatDate($jewishDate, $localNames)) ?></span></p>
+        <span id="jewish-date" data-evening-start="<?= $escape(formatTime($schedule['maarivFirst']) ?? '') ?>" data-daytime="<?= $escape(formatDate($calendar['jewishDate'], $localNames)) ?>" data-evening="<?= $escape(formatDate($calendar['nextJewishDate'], $localNames)) ?>"><?= $escape(formatDate($jewishDate, $localNames)) ?></span></p>
     <p><?= $escape($localNames['Torah portion']) ?>: <?= $escape(formatTorahReading($calendar['torahReadingIds'], $localNames)) ?></p>
     <?php if ($calendar['molad'] !== null): ?>
         <p><?= $escape($localNames['Molad']) ?>: <?= $escape(formatMolad($calendar['molad'], $localNames)) ?></p>
@@ -143,9 +143,9 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
             <?php foreach ($prayerLabels as $key => $label): ?>
                 <?php if ($schedule[$key] === null) continue; ?>
                 <?php $time = formatTime($schedule[$key]); $past = $isToday && $time <= $now->format('H:i'); ?>
-                <tr id="<?= $escape($key) ?>"<?= $past ? ' class="past"' : '' ?>>
-                    <th scope="row"><?= $past ? '<s>' : '' ?><?= $escape($localNames[$label]) ?><?= $past ? '</s>' : '' ?></th>
-                    <td><?= $past ? '<s>' : '' ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?= $past ? '</s>' : '' ?></td>
+                <tr data-track-time id="<?= $escape($key) ?>"<?= $past ? ' class="past"' : '' ?>>
+                    <th scope="row" data-strike-past><?= $past ? '<s>' : '' ?><?= $escape($localNames[$label]) ?><?= $past ? '</s>' : '' ?></th>
+                    <td data-strike-past><?= $past ? '<s>' : '' ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?= $past ? '</s>' : '' ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -157,7 +157,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
             <tbody>
             <?php foreach ($zmanimLabels as $key => $label): ?>
                 <?php $time = formatTime($zmanim['selected'][$key]); ?>
-                <tr id="<?= $escape($key) ?>"<?= $isToday && $time !== null && $time <= $now->format('H:i') ? ' class="past"' : '' ?>>
+                <tr data-track-time id="<?= $escape($key) ?>"<?= $isToday && $time !== null && $time <= $now->format('H:i') ? ' class="past"' : '' ?>>
                     <th scope="row"><?= $escape($localNames[$label]) ?></th>
                     <td><?php if ($time === null): ?>—<?php else: ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?php endif; ?></td>
                 </tr>
