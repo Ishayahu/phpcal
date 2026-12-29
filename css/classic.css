@@ -97,7 +97,7 @@ body.classic {
 .classic main td time[datetime]:not([datetime*=":"]) { font-size: .8em; font-weight: normal; }
 .classic main .past { position: relative; }
 .classic main .past::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,.5); pointer-events: none; }
-.classic main .past s { text-decoration: none; }
+.classic main [data-track-time] s { text-decoration: none; }
 .classic #daytime, .classic #evening { text-align: center; }
 .classic #daytime ul, .classic #evening ul { padding: 8px; list-style: none; margin: 10px 5px; }
 .classic #lessons th { font-size: 15px; }
