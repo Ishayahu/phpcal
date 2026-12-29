@@ -55,19 +55,6 @@
         for (const entry of rows) {
             const past = entry.time <= time;
             entry.row.classList.toggle('past', past);
-            // Preserve the semantic strike-through used by the server for prayers.
-            {
-                for (const cell of entry.row.querySelectorAll('[data-strike-past]')) {
-                    const strike = cell.querySelector(':scope > s');
-                    if (past && !strike) {
-                        const wrapper = document.createElement('s');
-                        while (cell.firstChild) wrapper.append(cell.firstChild);
-                        cell.append(wrapper);
-                    } else if (!past && strike) {
-                        strike.replaceWith(...strike.childNodes);
-                    }
-                }
-            }
         }
         document.dispatchEvent(new CustomEvent('calendar:tick', {detail: {date, time}}));
     }
