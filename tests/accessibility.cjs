@@ -51,7 +51,7 @@ const fs = require('node:fs');
         for (const mode of ['normal','large-text','text-spacing']) {
           const style = await page.addStyleTag({content: mode==='large-text'
             ? 'html {font-size:200%!important} body.accessible {font-size:2.25rem!important}'
-            : mode==='text-spacing' ? '* {line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p {margin-bottom:2em!important}' : ''});
+            : mode==='text-spacing' ? '* {line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p {margin-bottom:2em!important}' : '/* unchanged */'});
           const overflow = await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
           if(overflow.scroll>overflow.width+1) findings.push({theme,lang,width,date,mode,overflow});
           await style.evaluate(e=>e.remove());
