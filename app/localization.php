@@ -75,6 +75,7 @@ function getLocalization($lang): array
             94 => 'Шавуот',
         ],
 
+        'Synagogue title' => 'Синагога «Бейт Менахем - ХАБАД Любавич» Марьина Роща',
         'Prayers' => 'Расписание молитв',
         'Zmanim' => 'Галахические времена',
         'Shabbat and holidays' => 'Шаббат и праздники',
@@ -240,6 +241,7 @@ function getLocalization($lang): array
             94 => 'שבועות',
         ],
 
+        'Synagogue title' => 'בית הכנסת ״בית מנחם – חב״ד ליובאוויטש״ מרינה רושה',
         'Prayers' => 'זמני תפילות',
         'Zmanim' => 'זמני היום',
         'Shabbat and holidays' => 'שבת וחגים',
@@ -406,6 +408,7 @@ function getLocalization($lang): array
             94 => 'Shavuot',
         ],
 
+        'Synagogue title' => 'Beit Menachem – Chabad Lubavitch Synagogue, Maryina Roshcha',
         'Prayers' => 'Prayer schedule',
         'Zmanim' => 'Halachic times',
         'Shabbat and holidays' => 'Shabbat and holidays',
