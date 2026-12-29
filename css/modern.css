@@ -52,3 +52,22 @@ body.modern {
     .modern main { grid-template-areas: "prayers zmanim" "prayers holy" "daytime daytime" "evening evening" "lessons lessons"; }
     .modern main:not(:has(#holy)) { grid-template-areas: "prayers zmanim" "daytime daytime" "evening evening" "lessons lessons"; }
 }
+
+/* Align the primary columns and use the blue palette of the approved reference. */
+body.modern { background: #fff; }
+.modern header h1 { background: #12365f; color: #fff; border-radius: 5px; padding: 10px; }
+.modern main section { align-self: stretch; display: flex; flex-direction: column; }
+.modern main h2 { background: #e1ecf9; color: #12365f; padding: 8px; border-radius: 4px; }
+.modern #prayers table, .modern #zmanim table, .modern #holy table { flex: 1; }
+@container (min-width: 850px) {
+    .modern main { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-areas: "prayers zmanim holy" "daytime evening evening" "lessons lessons lessons"; }
+    .modern main:not(:has(#holy)) { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-areas: "prayers zmanim" "daytime evening" "lessons lessons"; }
+}
+@container (max-width: 849px) {
+    .modern #prayers table, .modern #zmanim table, .modern #holy table,
+    .modern #prayers tbody, .modern #zmanim tbody, .modern #holy tbody { display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .modern #prayers tr, .modern #zmanim tr, .modern #holy tr { flex: 0 0 auto; }
+}
+@container (min-width: 541px) and (max-width: 849px) {
+    .modern #prayers tr, .modern #zmanim tr, .modern #holy tr { display: flex; align-items: center; justify-content: space-between; }
+}
