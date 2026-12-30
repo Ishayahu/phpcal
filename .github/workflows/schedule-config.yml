@@ -1,0 +1,17 @@
+name: Schedule configuration
+on:
+  push:
+  pull_request:
+jobs:
+  parser:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - run: php -l app/schedule_config.php
+      - run: php -d error_reporting=E_ALL tests/test_schedule_config.php
