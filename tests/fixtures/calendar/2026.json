@@ -3946,7 +3946,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:07",
       "minchaKetana": "18:55",
-      "maarivFirst": "19:54",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -3982,7 +3982,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:07",
       "minchaKetana": "18:57",
-      "maarivFirst": "19:56",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -4018,7 +4018,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:07",
       "minchaKetana": "18:59",
-      "maarivFirst": "19:59",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -6021,7 +6021,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:11",
       "minchaKetana": "20:35",
-      "maarivFirst": "21:51"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -6064,7 +6064,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:11",
       "minchaKetana": "20:36",
-      "maarivFirst": "21:53"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -6180,7 +6180,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:12",
       "minchaKetana": "20:41",
-      "maarivFirst": "21:58"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -8082,7 +8082,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:19",
       "minchaKetana": "20:43",
-      "maarivFirst": "21:58"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -8198,7 +8198,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:18",
       "minchaKetana": "20:39",
-      "maarivFirst": "21:53"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -8241,7 +8241,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:18",
       "minchaKetana": "20:37",
-      "maarivFirst": "21:51"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
