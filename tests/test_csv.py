@@ -5,8 +5,8 @@ from urllib.request import urlopen
 
 
 class ScheduleTests(unittest.TestCase):
-    def get_time(self, block_id, date):
-        with urlopen(f"http://127.0.0.1:8000/index.php?lang=ru&date={date}",
+    def get_time(self, block_id, date, theme='modern'):
+        with urlopen(f"http://127.0.0.1:8000/index.php?lang=ru&date={date}&theme={theme}",
                      timeout=15) as response:
             html = response.read().decode("utf-8")
         match = re.search(r'<tr\b[^>]*\sid="' + re.escape(block_id) + r'"[^>]*>(.*?)</tr>', html, re.S)
@@ -62,6 +62,38 @@ class ScheduleTests(unittest.TestCase):
             path.unlink(missing_ok=True)
             if backup.exists():
                 backup.rename(path)
+
+    def test_ini_changes(self):
+        path = Path("config/minyanim.ini")
+        original = path.read_bytes()
+        date = "2027-01-14"
+        themes = ("modern", "classic", "accessible")
+        try:
+            config = original.decode("utf-8")
+            self.assertIn("workdays,friday.shacharit1 = 07:30", config)
+            config = config.replace("workdays,friday.shacharit1 = 07:30", "workdays,friday.shacharit1 = 07:40")
+            config = config.replace("workdays,friday.shacharit2 = 08:30", "")
+            config = config.replace("[shacharit]", "[shacharit]\nworkdays.extraMorning = 08:45")
+            config += "\nworkdays.extraEvening = 21:00\n"
+            path.write_text(config, encoding="utf-8")
+            for theme in themes:
+                with self.subTest(theme=theme):
+                    self.assertEqual(self.get_time("shacharit1", date, theme), "07:40")
+                    self.assertEqual(self.get_time("shacharit2", date, theme), "--:--")
+                    self.assertEqual(self.get_time("extraMorning", date, theme), "08:45")
+                    self.assertEqual(self.get_time("extraEvening", date, theme), "21:00")
+                    self.assertEqual(self.get_time("extraMorning", "2027-01-16", theme), "--:--")
+                    self.assertEqual(self.get_time("extraEvening", "2027-01-16", theme), "--:--")
+            config = config.replace("workdays.extraEvening = 21:00", "workdays.extraEvening = 21:30")
+            path.write_text(config, encoding="utf-8")
+            for theme in themes:
+                self.assertEqual(self.get_time("extraEvening", date, theme), "21:30")
+        finally:
+            path.write_bytes(original)
+        for theme in themes:
+            self.assertEqual(self.get_time("shacharit1", date, theme), "07:30")
+            self.assertEqual(self.get_time("shacharit2", date, theme), "08:30")
+            self.assertEqual(self.get_time("extraEvening", date, theme), "--:--")
 
     def test_mincha(self):
         self.check_override("minha-dated.csv", "minchaKetana", "13:17")
