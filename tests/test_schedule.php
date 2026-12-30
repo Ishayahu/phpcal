@@ -89,3 +89,11 @@ foreach ([
     checkSchedule(getPrayerSchedule($calendar, $zmanim)['kabbalatShabbat'] !== null, $expected, "$value Kabbalat Shabbat");
 }
 echo "8 Kabbalat Shabbat eligibility cases passed\n";
+
+// CSV has priority in both directions; exactly ten minutes is allowed.
+$entries = [];
+foreach ([45,46,50,55,60,64,65] as $minute) {
+    $entries[] = ['minute' => $minute, 'calculated' => false, 'fromCsv' => $minute === 55];
+}
+checkSchedule(array_column(filterMinyanim($entries, 10), 'minute'), [45,55,65], 'CSV symmetric interval');
+checkSchedule(count(filterMinyanim($entries, 0)), 7, 'Disabled interval');
