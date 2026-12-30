@@ -67,13 +67,15 @@ function selectMinyanEntries(array $entries, array $selectors): array
  * @param array $entry Разобранная запись INI.
  * @param DateTimeImmutable $date Дата для поиска в CSV.
  * @param array $zmanim Именованные галахические времена выбранного дня.
+ * @param bool|null $fromCsv Признак фактического переопределения из CSV.
  * @return array Время [часы, минуты].
  */
-function resolveMinyanTime(array $entry, DateTimeImmutable $date, array $zmanim): array
+function resolveMinyanTime(array $entry, DateTimeImmutable $date, array $zmanim, ?bool &$fromCsv = null): array
 {
+    $fromCsv = false;
     if ($entry['csv'] !== null) {
         $override = readScheduleOverride(__DIR__ . '/../' . $entry['csv'], $date);
-        if ($override !== null) return $override;
+        if ($override !== null) { $fromCsv = true; return $override; }
     }
     $time = $entry['time'];
     if ($time['type'] === 'fixed') return [$time['hour'], $time['minute']];
@@ -86,7 +88,7 @@ function resolveMinyanTime(array $entry, DateTimeImmutable $date, array $zmanim)
 }
 
 /**
- * @param array $minyanim Миньяны с minute и calculated.
+ * @param array $minyanim Миньяны с minute, calculated и fromCsv.
  * @param int $minInterval Минимальный интервал в минутах; 0 отключает фильтр.
  * @return array Хронологический список без конфликтов.
  */
@@ -94,14 +96,16 @@ function filterMinyanim(array $minyanim, int $minInterval): array
 {
     usort($minyanim, static fn($a, $b) =>
         ($b['minute'] <=> $a['minute']) ?: ($b['calculated'] <=> $a['calculated']));
-    $result = [];
-    $lastMinute = null;
+    $result = array_values(array_filter($minyanim, static fn($m) => $m['fromCsv'] ?? false));
     foreach ($minyanim as $minyan) {
-        if ($lastMinute !== null && $lastMinute - $minyan['minute'] < $minInterval) continue;
+        if ($minyan['fromCsv'] ?? false) continue;
+        foreach ($result as $kept) {
+            if (abs($kept['minute'] - $minyan['minute']) < $minInterval) continue 2;
+        }
         $result[] = $minyan;
-        $lastMinute = $minyan['minute'];
     }
-    return array_reverse($result);
+    usort($result, static fn($a, $b) => $a['minute'] <=> $b['minute']);
+    return $result;
 }
 
 /**
@@ -132,19 +136,20 @@ function isMinyanTimeAllowed(array $entry, array $time, array $calendar, array $
  * @param array $config Результат readMinyanConfig.
  * @param array $calendar Календарные факты, включая selectedDate.
  * @param array $zmanim Именованные времена выбранного дня.
- * @return array Миньяны: id, section, time, minute, calculated.
+ * @return array Миньяны: id, section, time, minute, calculated, fromCsv.
  */
 function calculateMinyanim(array $config, array $calendar, array $zmanim): array
 {
     $entries = selectMinyanEntries($config['entries'], getScheduleSelectors($calendar));
     $minyanim = [];
     foreach ($entries as $entry) {
-        $time = resolveMinyanTime($entry, $calendar['selectedDate'], $zmanim);
+        $time = resolveMinyanTime($entry, $calendar['selectedDate'], $zmanim, $fromCsv);
         if (!isMinyanTimeAllowed($entry, $time, $calendar, $zmanim)) continue;
         $minyanim[] = [
             'id' => $entry['id'], 'section' => $entry['section'], 'time' => $time,
             'minute' => $time[0] * 60 + $time[1],
             'calculated' => $entry['time']['type'] === 'zman',
+            'fromCsv' => $fromCsv,
         ];
     }
     return filterMinyanim($minyanim, $config['min_interval']);
