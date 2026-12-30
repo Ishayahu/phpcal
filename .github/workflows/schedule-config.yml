@@ -1,0 +1,68 @@
+name: Schedule configuration
+on:
+  push:
+  pull_request:
+jobs:
+  parser:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - run: php -l app/schedule_config.php
+      - run: php -d error_reporting=E_ALL tests/test_schedule_config.php
+  reference:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: calendar, bcmath, mbstring
+          tools: composer:v2
+      - run: env COMPOSER=composer-web.json composer install --no-interaction --prefer-dist
+      - name: Compare new algorithm with approved reference
+        run: |
+          cp tests/fixtures/schedules/*-dated.csv .
+          php -d error_reporting=E_ALL <<'PHP' | tee minyan-diff.jsonl
+          <?php
+          require 'app/calendar.php';
+          require 'app/zmanim.php';
+          require 'app/schedule.php';
+          require 'torah.inc';
+          date_default_timezone_set('Europe/Moscow');
+          $config = readMinyanConfig('config/minyanim.ini');
+          $count = 0;
+          $changed = 0;
+          foreach (glob('tests/fixtures/calendar/*.json') as $file) {
+              foreach (json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR) as $row) {
+                  $date = new DateTimeImmutable($row['date']);
+                  $actual = [];
+                  foreach (calculateMinyanim($config, getCalendarData($date), getDailyZmanim($date)) as $entry) {
+                      $actual[$entry['id']] = sprintf('%02d:%02d', ...$entry['time']);
+                  }
+                  $expected = $row['prayers'];
+                  ksort($actual);
+                  ksort($expected);
+                  $count++;
+                  if ($actual !== $expected) {
+                      $changed++;
+                      echo json_encode(['date'=>$row['date'], 'expected'=>array_diff_assoc($expected,$actual), 'actual'=>array_diff_assoc($actual,$expected)], JSON_THROW_ON_ERROR), PHP_EOL;
+                  }
+              }
+          }
+          echo json_encode(['days'=>$count,'changed'=>$changed]), PHP_EOL;
+          if ($count !== 1461) exit(1);
+          PHP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minyan-diff-${{ matrix.php }}
+          path: minyan-diff.jsonl

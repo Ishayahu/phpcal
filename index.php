@@ -39,7 +39,7 @@ $zmanim = [
 ];
 $schedule = getPrayerSchedule($calendar, $zmanim);
 $insertions = getLiturgicalInsertions($calendar);
-$jewishDate = getDisplayedJewishDate($calendar, $now, $schedule['maarivFirst']);
+$jewishDate = getDisplayedJewishDate($calendar, $now, $schedule['firstMaarivTime']);
 $lighting = getCandleLightingTime($calendar['candleLighting']);
 $endDate = $calendar['kodeshEndDate'];
 $endTime = getKodeshEndTime($endDate);
@@ -82,12 +82,12 @@ if ($endDate !== null) {
     $holyEvents[] = [$endLabel, $endDate, $endTime];
 }
 if ($calendar['holidays']['erevYomTov'] || $calendar['holidays']['firstDayOfYomTov']) {
-    $holyEvents[] = ['Shacharit yom tov', $calendar['nextDate'], $schedule['shacharitYomTov']];
+    if ($schedule['shacharitYomTov'] !== null) $holyEvents[] = ['Shacharit yom tov', $calendar['nextDate'], $schedule['shacharitYomTov']];
 } elseif (!$calendar['holidays']['mozeiYomTov']) {
     if ($schedule['kabbalatShabbat'] !== null) {
         $holyEvents[] = ['Kabbalat shabbat', $calendar['fridayDate'], $schedule['kabbalatShabbat']];
     }
-    $holyEvents[] = ['Shacharit shabbat', $calendar['shabbatDate'], $schedule['shacharitShabbat']];
+    if ($schedule['shacharitShabbat'] !== null) $holyEvents[] = ['Shacharit shabbat', $calendar['shabbatDate'], $schedule['shacharitShabbat']];
 }
 $lessons = ['Adv1' => [9, 30], 'Adv2' => [10, 0], 'Adv3' => [9, 30]];
 
@@ -124,7 +124,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
 <header>
     <h1><?= $escape($localNames['Synagogue title']) ?></h1>
     <p><time datetime="<?= $escape($date->format('Y-m-d')) ?>"><?= $escape(formatDate($date, $localNames)) ?></time> —
-        <span id="jewish-date" data-evening-start="<?= $escape(formatTime($schedule['maarivFirst']) ?? '') ?>" data-daytime="<?= $escape(formatDate($calendar['jewishDate'], $localNames)) ?>" data-evening="<?= $escape(formatDate($calendar['nextJewishDate'], $localNames)) ?>"><?= $escape(formatDate($jewishDate, $localNames)) ?></span></p>
+        <span id="jewish-date" data-evening-start="<?= $escape(formatTime($schedule['firstMaarivTime']) ?? '') ?>" data-daytime="<?= $escape(formatDate($calendar['jewishDate'], $localNames)) ?>" data-evening="<?= $escape(formatDate($calendar['nextJewishDate'], $localNames)) ?>"><?= $escape(formatDate($jewishDate, $localNames)) ?></span></p>
     <p><?= $escape($localNames['Torah portion']) ?>: <?= $escape(formatTorahReading($calendar['torahReadingIds'], $localNames)) ?></p>
     <?php if ($calendar['molad'] !== null): ?>
         <p><?= $escape($localNames['Molad']) ?>: <?= $escape(formatMolad($calendar['molad'], $localNames)) ?></p>
@@ -138,9 +138,9 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
         <h2><?= $escape($localNames['Prayers']) ?></h2>
         <table>
             <tbody>
-            <?php foreach ($prayerLabels as $key => $label): ?>
-                <?php if ($schedule[$key] === null) continue; ?>
-                <?php $time = formatTime($schedule[$key]); $past = $isToday && $time <= $now->format('H:i'); ?>
+            <?php foreach ($schedule['minyanim'] as $entry): ?>
+                <?php $key = $entry['id']; $label = $prayerLabels[$key] ?? ['shacharit'=>'Shacharit','tehillim'=>'Tehillim','mincha'=>'Mincha','maariv'=>'Maariv'][$entry['section']]; ?>
+                <?php $time = formatTime($entry['time']); $past = $isToday && $time <= $now->format('H:i'); ?>
                 <tr data-track-time id="<?= $escape($key) ?>"<?= $past ? ' class="past"' : '' ?>>
                     <th scope="row"><?= $past ? '<s>' : '' ?><?= $escape($localNames[$label]) ?><?= $past ? '</s>' : '' ?></th>
                     <td><?= $past ? '<s>' : '' ?><time datetime="<?= $escape($time) ?>"><?= $escape($time) ?></time><?= $past ? '</s>' : '' ?></td>
@@ -183,7 +183,7 @@ $isToday = $date->format('Y-m-d') === $now->format('Y-m-d');
     </section>
     <?php endif; ?>
     <?php foreach (['daytime' => 'Daytime insertions', 'evening' => 'Evening insertions'] as $key => $heading): ?>
-        <section id="<?= $escape($key) ?>"<?= $theme !== 'classic' && $isToday && (($key === 'daytime') === ($schedule['maarivFirst'] !== null && $now->format('H:i') >= formatTime($schedule['maarivFirst']))) ? ' class="past"' : '' ?>>
+        <section id="<?= $escape($key) ?>"<?= $theme !== 'classic' && $isToday && (($key === 'daytime') === ($schedule['firstMaarivTime'] !== null && $now->format('H:i') >= formatTime($schedule['firstMaarivTime']))) ? ' class="past"' : '' ?>>
             <h2><?= $escape($localNames[$heading]) ?></h2>
             <ul>
                 <?php foreach ($insertions[$key] as $label): ?>
