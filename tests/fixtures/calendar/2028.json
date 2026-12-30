@@ -3965,7 +3965,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:08",
       "minchaKetana": "18:52",
-      "maarivFirst": "19:51",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -4009,7 +4009,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:07",
       "minchaKetana": "18:54",
-      "maarivFirst": "19:53",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -4053,7 +4053,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:07",
       "minchaKetana": "18:56",
-      "maarivFirst": "19:55",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -4097,7 +4097,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:07",
       "minchaKetana": "18:58",
-      "maarivFirst": "19:58",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -6183,7 +6183,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:11",
       "minchaKetana": "20:37",
-      "maarivFirst": "21:54"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -6218,7 +6218,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:11",
       "minchaKetana": "20:39",
-      "maarivFirst": "21:56"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -6253,7 +6253,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:12",
       "minchaKetana": "20:40",
-      "maarivFirst": "21:57"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -8148,7 +8148,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:19",
       "minchaKetana": "20:42",
-      "maarivFirst": "21:57"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -8191,7 +8191,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:19",
       "minchaKetana": "20:41",
-      "maarivFirst": "21:56"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -8234,7 +8234,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:18",
       "minchaKetana": "20:39",
-      "maarivFirst": "21:54"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -8277,7 +8277,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:18",
       "minchaKetana": "20:38",
-      "maarivFirst": "21:52"
+      "maarivLast": "22:00"
     },
     "zmanim": {
       "alosHashachar": null,
@@ -10197,7 +10197,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:03",
       "minchaKetana": "18:57",
-      "maarivFirst": "19:57",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -10241,7 +10241,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:03",
       "minchaKetana": "18:54",
-      "maarivFirst": "19:54",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
@@ -10285,7 +10285,7 @@
       "shacharit5": "11:00",
       "minchaGedola": "13:02",
       "minchaKetana": "18:52",
-      "maarivFirst": "19:51",
+      "maarivMiddle": "20:00",
       "maarivLast": "22:00"
     },
     "zmanim": {
