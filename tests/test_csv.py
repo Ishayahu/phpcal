@@ -48,10 +48,15 @@ class ScheduleTests(unittest.TestCase):
                     self.assertEqual(self.get_time(block_id, date), expected)
             self.assertEqual(self.get_time(block_id, "2028-01-15"), next_year)
             if block_id == "maarivFirst":
-                # Late Maariv eligibility must use the overridden first Maariv.
+                # CSV suppresses nearby minyanim in either direction, not distant ones.
                 path.write_text("14,1,2027,21:55\n", encoding="utf-8")
                 self.assertEqual(self.get_time("maarivLast", "2027-01-14"), "--:--")
-                self.assertEqual(self.get_time("maarivMiddle", "2027-01-14"), "--:--")
+                self.assertEqual(self.get_time("maarivMiddle", "2027-01-14"), "20:00")
+                for override_time, expected_middle in [("19:43", "20:00"), ("19:50", "20:00"), ("19:51", "--:--"), ("20:09", "--:--"), ("20:10", "20:00")]:
+                    with self.subTest(override_time=override_time):
+                        path.write_text(f"14,1,2027,{override_time}\n", encoding="utf-8")
+                        self.assertEqual(self.get_time("maarivFirst", "2027-01-14"), override_time)
+                        self.assertEqual(self.get_time("maarivMiddle", "2027-01-14"), expected_middle)
                 self.assertEqual(self.get_time("maarivLast", date), "--:--")
         finally:
             path.unlink(missing_ok=True)
