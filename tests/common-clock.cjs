@@ -18,7 +18,8 @@ const assert = require('node:assert/strict');
         // Align the PHP-rendered test page with the simulated date, independently of CI date.
         await page.route('**/index.php?**', async route => {
           const response = await route.fetch();
-          const html = (await response.text()).replace(/data-today="[01]"/, 'data-today="1"');
+          const html = (await response.text()).replace(/data-today="[01]"/, 'data-today="1"')
+            .replace(/<section id="prayers"(?: data-today)?>/, '<section id="prayers" data-today>');
           await route.fulfill({response, body: html});
         });
         await page.goto('http://127.0.0.1:8000/index.php?date=2026-12-29&lang=ru&theme='+theme);
