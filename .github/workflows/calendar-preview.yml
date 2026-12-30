@@ -1,7 +1,7 @@
 name: Temporary calendar preview
 on:
   push:
-    branches: [master, feature/calendar-modernization, feature/php-zmanim-v4]
+    branches: [master, feature/calendar-modernization, feature/php-zmanim-v4, feature/configurable-minyanim]
   workflow_dispatch:
 permissions:
   contents: read
