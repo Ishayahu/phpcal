@@ -2,6 +2,11 @@
 
 // Сквозной пример:
 // default.minchaKetana = minha-dated.csv | sunset - 20, earlier
+/**
+ * Читает INI и формирует плоский список записей.
+ * @param string $path Путь к INI.
+ * @return array Настройки min_interval и entries (section, days, id, time, csv, round).
+ */
 function readMinyanConfig(string $path): array
 {
     // Читаем INI по секциям, сохраняя значения строками.
@@ -15,7 +20,7 @@ function readMinyanConfig(string $path): array
         'sunday', 'shabbat', 'shabbat_mevarchim', 'yom_tov'
     ];
     $sections = [
-        'shacharit', 'tehillim', 'mincha', 'maariv', 'kabbalat_shabbat'
+        'shacharit', 'tehillim', 'mincha', 'maariv'
     ];
 
     // Интервал — целое число минут от 0 до 1440; 0 отключает ограничение.
@@ -85,7 +90,8 @@ function readMinyanConfig(string $path): array
             }
 
             // Сохраняем разобранную запись; вычисление времени выполняется отдельно.
-            $result['entries'][$section][] = [
+            $result['entries'][] = [
+                'section' => $section,
                 'days' => $days,
                 'id' => $id,
                 'time' => parseMinyanTime($expression),
@@ -98,6 +104,11 @@ function readMinyanConfig(string $path): array
     return $result;
 }
 
+/**
+ * Разбирает фиксированное время или имя змана со смещением.
+ * @param string $expression Выражение времени из INI.
+ * @return array Тип fixed с hour/minute или zman с name/offset.
+ */
 function parseMinyanTime(string $expression): array
 {
     // Фиксированное время, например 09:15, разбиваем на ['09', '15'].
