@@ -1,4 +1,128 @@
 <?php
+/**
+ * Алгоритм расписания (flowchart):
+ *
+ * minyanim.ini -> readMinyanConfig -> плоский список записей
+ *                                         |
+ * календарь -> getScheduleSelectors ------+
+ *                                         v
+ * selectMinyanEntries: пересечение селекторов, приоритет по section + id
+ *                                         |
+ *                                         v
+ * Для каждой записи: CSV найден? -- да --> точное время
+ *                         | нет
+ *                         v
+ *                 fixed или zman + offset + округление
+ *                         |
+ *                         v
+ *                 общий список миньянов
+ *                         |
+ *                         v
+ * filterMinyanim: поздние первыми, при равенстве расчётные первыми
+ *                 исключить более ранние при недостаточном интервале
+ *                         |
+ *                         v
+ *                 хронологическое расписание
+ */
+require_once __DIR__ . '/schedule_config.php';
+
+/**
+ * @param array $calendar Календарные факты выбранного дня.
+ * @return array Селекторы в порядке возрастания приоритета.
+ */
+function getScheduleSelectors(array $calendar): array
+{
+    if ($calendar['holidays']['isYomTov']) return ['default', 'yom_tov'];
+    $weekday = (int) $calendar['weekday'];
+    if ($weekday === 6) {
+        return $calendar['shabbatMevarchim']
+            ? ['default', 'shabbat', 'shabbat_mevarchim']
+            : ['default', 'shabbat'];
+    }
+    return ['default', 'weekday', match ($weekday) {
+        0 => 'sunday', 5 => 'friday', default => 'workdays'
+    }];
+}
+
+/**
+ * @param array $entries Плоский список разобранных записей INI.
+ * @param array $selectors Применимые селекторы от общего к частному.
+ * @return array По одной записи на пару section/id.
+ */
+function selectMinyanEntries(array $entries, array $selectors): array
+{
+    $selected = [];
+    foreach ($selectors as $selector) {
+        foreach ($entries as $entry) {
+            if (in_array($selector, $entry['days'], true)) {
+                $selected[$entry['section'] . '.' . $entry['id']] = $entry;
+            }
+        }
+    }
+    return array_values($selected);
+}
+
+/**
+ * @param array $entry Разобранная запись INI.
+ * @param DateTimeImmutable $date Дата для поиска в CSV.
+ * @param array $zmanim Именованные галахические времена выбранного дня.
+ * @return array Время [часы, минуты].
+ */
+function resolveMinyanTime(array $entry, DateTimeImmutable $date, array $zmanim): array
+{
+    if ($entry['csv'] !== null) {
+        $override = readScheduleOverride(__DIR__ . '/../' . $entry['csv'], $date);
+        if ($override !== null) return $override;
+    }
+    $time = $entry['time'];
+    if ($time['type'] === 'fixed') return [$time['hour'], $time['minute']];
+    if (!isset($zmanim[$time['name']])) {
+        throw new InvalidArgumentException('Unknown zman: ' . $time['name']);
+    }
+    $result = DateTimeImmutable::createFromInterface($zmanim[$time['name']])
+        ->modify($time['offset'] . ' minutes');
+    return $entry['round'] === 'earlier' ? roundTimeDown($result) : roundTimeUp($result);
+}
+
+/**
+ * @param array $minyanim Миньяны с minute и calculated.
+ * @param int $minInterval Минимальный интервал в минутах; 0 отключает фильтр.
+ * @return array Хронологический список без конфликтов.
+ */
+function filterMinyanim(array $minyanim, int $minInterval): array
+{
+    usort($minyanim, static fn($a, $b) =>
+        ($b['minute'] <=> $a['minute']) ?: ($b['calculated'] <=> $a['calculated']));
+    $result = [];
+    $lastMinute = null;
+    foreach ($minyanim as $minyan) {
+        if ($lastMinute !== null && $lastMinute - $minyan['minute'] < $minInterval) continue;
+        $result[] = $minyan;
+        $lastMinute = $minyan['minute'];
+    }
+    return array_reverse($result);
+}
+
+/**
+ * @param array $config Результат readMinyanConfig.
+ * @param array $calendar Календарные факты, включая selectedDate.
+ * @param array $zmanim Именованные времена выбранного дня.
+ * @return array Миньяны: id, section, time, minute, calculated.
+ */
+function calculateMinyanim(array $config, array $calendar, array $zmanim): array
+{
+    $entries = selectMinyanEntries($config['entries'], getScheduleSelectors($calendar));
+    $minyanim = [];
+    foreach ($entries as $entry) {
+        $time = resolveMinyanTime($entry, $calendar['selectedDate'], $zmanim);
+        $minyanim[] = [
+            'id' => $entry['id'], 'section' => $entry['section'], 'time' => $time,
+            'minute' => $time[0] * 60 + $time[1],
+            'calculated' => $entry['time']['type'] === 'zman',
+        ];
+    }
+    return filterMinyanim($minyanim, $config['min_interval']);
+}
 
 function readScheduleOverride(
     string $filename,
