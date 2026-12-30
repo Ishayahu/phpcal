@@ -15,8 +15,10 @@
  *     J -->|Да| K[Часы и минуты]
  *     J -->|Нет| L[Зман + смещение + округление]
  *     I --> M[Добавить миньян]
- *     K --> M
- *     L --> M
+ *     K --> Q{Допустимое время?}
+ *     L --> Q
+ *     Q -->|Да| M
+ *     Q -->|Нет| G
  *     M --> G
  *     G -->|Нет| N[Сортировка от поздних к ранним]
  *     N --> O[Фильтр интервалов: поздний сохраняется; при равенстве расчётный]
@@ -103,6 +105,30 @@ function filterMinyanim(array $minyanim, int $minInterval): array
 }
 
 /**
+ * Проверяет галахические границы для минхи и маарива.
+ * Явное переопределение из CSV сохраняет приоритет.
+ * @param array $entry Запись конфигурации.
+ * @param array $time Время [часы, минуты].
+ * @param array $calendar Календарные факты.
+ * @param array $zmanim Времена выбранного дня.
+ * @return bool Допустимость времени.
+ */
+function isMinyanTimeAllowed(array $entry, array $time, array $calendar, array $zmanim): bool
+{
+    if (!in_array($entry['section'], ['mincha', 'maariv'], true)) return true;
+    if ($entry['csv'] !== null &&
+        readScheduleOverride(__DIR__ . '/../' . $entry['csv'], $calendar['selectedDate']) !== null) return true;
+    $minute = $time[0] * 60 + $time[1];
+    if ($entry['section'] === 'mincha') {
+        $limit = roundTimeDown($zmanim['sunset']);
+        return $minute <= $limit[0] * 60 + $limit[1];
+    }
+    $holy = (int)$calendar['weekday'] === 6 || $calendar['holidays']['isYomTov'];
+    $limit = roundTimeUp($zmanim[$holy ? 'tzais' : 'tzaisBaalHatanya']);
+    return $minute >= $limit[0] * 60 + $limit[1];
+}
+
+/**
  * @param array $config Результат readMinyanConfig.
  * @param array $calendar Календарные факты, включая selectedDate.
  * @param array $zmanim Именованные времена выбранного дня.
@@ -114,6 +140,7 @@ function calculateMinyanim(array $config, array $calendar, array $zmanim): array
     $minyanim = [];
     foreach ($entries as $entry) {
         $time = resolveMinyanTime($entry, $calendar['selectedDate'], $zmanim);
+        if (!isMinyanTimeAllowed($entry, $time, $calendar, $zmanim)) continue;
         $minyanim[] = [
             'id' => $entry['id'], 'section' => $entry['section'], 'time' => $time,
             'minute' => $time[0] * 60 + $time[1],
